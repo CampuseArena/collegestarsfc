@@ -469,7 +469,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 
 <section class="section" id="competitions"><div class="wrap"><div class="section-head"><div><div class="eyebrow">On the pitch</div><h2>COMPETITIONS</h2></div></div>
 <div class="competition-shell glass"><div aria-label="Competition views" class="competition-tabs" role="tablist"><button aria-selected="true" class="competition-tab active" data-panel="leaguePanel" role="tab">League Table</button><button aria-selected="false" class="competition-tab" data-panel="tournamentPanel" role="tab">Available Tournaments <span class="tab-count" id="tournamentCount">0</span></button></div>
-<div class="competition-panel active" id="leaguePanel" role="tabpanel"><div class="panel-title"><h3>League standings</h3><span class="data-badge">Live table · club updates</span></div><div class="table-scroll"><table><thead><tr><th>Pos</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody id="leagueTableBody"><tr><td class="table-empty" colspan="8">Loading league standings…</td></tr></tbody></table></div></div>
+<div class="competition-panel active" id="leaguePanel" role="tabpanel"><div class="panel-title"><h3>League standings</h3><span class="data-badge">Live table · club updates</span></div><div class="table-scroll league-table-scroll"><table><thead><tr><th>Pos</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody id="leagueTableBody"><tr><td class="table-empty" colspan="8">Loading league standings…</td></tr></tbody></table></div><div class="league-scroll-hint"><span>↕</span> Scroll within the table to view positions 6 and below</div></div>
 <div class="competition-panel" hidden="" id="tournamentPanel" role="tabpanel"><div class="tournament-toolbar"><div><h3>Open competitions</h3><p>Upcoming, live and completed tournaments are grouped by their scheduled dates.</p></div><div class="tournament-filters"><button class="filter-chip active" data-filter="all">All</button><button class="filter-chip" data-filter="upcoming">Upcoming</button><button class="filter-chip" data-filter="live">Live</button><button class="filter-chip" data-filter="completed">Completed</button></div></div><div class="tournament-grid" id="tournamentGrid"><div class="tournament-empty"><span class="empty-star">✦</span><strong>Competitions are coming soon</strong><p>When tournaments are published, they will appear here automatically with registration status and dates.</p></div></div></div></div></div></section>
 <section class="section" id="gallery"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Moments</div><h2>GALLERY</h2></div></div><div class="gallery-grid" id="liveGalleryGrid"></div></div></section>
 
@@ -747,6 +747,58 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  }catch(e){console.warn('Club story content could not load:',e.message)}
 })();
 </script>
+
+
+<style id="college-stars-glass-league-final">
+/* Glassmorphism league table — five visible positions, then internal vertical scroll */
+#competitions #leaguePanel .table-scroll.league-table-scroll{
+  position:relative;width:100%;max-height:430px;overflow-y:auto;overflow-x:auto;
+  padding:10px 10px 12px;border:1px solid rgba(245,205,91,.24);border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025) 48%,rgba(8,11,9,.42));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 48px rgba(0,0,0,.28),0 0 35px rgba(240,198,75,.045);
+  backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(240,198,75,.8) rgba(255,255,255,.07);
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll::-webkit-scrollbar{width:7px;height:7px}
+#competitions #leaguePanel .table-scroll.league-table-scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffe28a,#bd8d22);border-radius:20px;border:1px solid rgba(0,0,0,.2)}
+#competitions #leaguePanel .table-scroll.league-table-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.045);border-radius:20px}
+#competitions #leaguePanel .table-scroll.league-table-scroll table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0 8px;margin:0}
+#competitions #leaguePanel .table-scroll.league-table-scroll thead th{
+ position:sticky;top:0;z-index:5;padding:13px 12px;color:#f8df9b;
+ background:linear-gradient(135deg,rgba(28,32,24,.97),rgba(13,17,13,.97));
+ border-top:1px solid rgba(255,225,145,.22);border-bottom:1px solid rgba(240,198,75,.32);
+ box-shadow:0 8px 18px rgba(0,0,0,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row{
+ background:linear-gradient(110deg,rgba(255,255,255,.105),rgba(255,255,255,.045) 55%,rgba(255,255,255,.025));
+ box-shadow:inset 0 1px rgba(255,255,255,.11),0 5px 16px rgba(0,0,0,.12);
+ transition:background .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row:hover{
+ background:linear-gradient(110deg,rgba(240,198,75,.19),rgba(255,255,255,.065));
+ transform:translateY(-1px);box-shadow:inset 0 1px rgba(255,255,255,.15),0 9px 22px rgba(0,0,0,.2);
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row td{
+ padding:13px 12px;color:rgba(255,255,255,.88);border-top:1px solid rgba(255,255,255,.085);
+ border-bottom:1px solid rgba(255,255,255,.085);font-size:13px;font-variant-numeric:tabular-nums;
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row td:first-child{border-left:1px solid rgba(255,255,255,.085);border-radius:14px 0 0 14px}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row td:last-child{border-right:1px solid rgba(255,255,255,.085);border-radius:0 14px 14px 0}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row.college-stars-row{
+ background:linear-gradient(105deg,rgba(240,198,75,.24),rgba(240,198,75,.105) 60%,rgba(255,255,255,.035));
+ box-shadow:inset 4px 0 #f0c64b,inset 0 1px rgba(255,255,255,.16),0 7px 22px rgba(240,198,75,.07);
+}
+#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row.college-stars-row td{color:#fff0b8;font-weight:850}
+#competitions #leaguePanel .league-scroll-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;color:rgba(255,255,255,.48);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+#competitions #leaguePanel .league-scroll-hint span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#f3ce6b;background:rgba(240,198,75,.10);border:1px solid rgba(240,198,75,.22);font-size:15px}
+@media(max-width:650px){
+ #competitions #leaguePanel .table-scroll.league-table-scroll{max-height:405px;padding:7px;border-radius:17px}
+ #competitions #leaguePanel .table-scroll.league-table-scroll table{min-width:610px}
+ #competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row td{padding:12px 9px;font-size:12px}
+ #competitions #leaguePanel .league-scroll-hint{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){#competitions #leaguePanel .table-scroll.league-table-scroll tbody tr.league-row{transition:none}}
+</style>
 
 </body>
 </html>
