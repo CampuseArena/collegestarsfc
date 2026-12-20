@@ -429,6 +429,15 @@ button,a{ -webkit-tap-highlight-color:transparent }
 #competitions table tbody td{padding:15px 12px;border-bottom:1px solid rgba(255,255,255,.055);font-variant-numeric:tabular-nums}#competitions table tbody tr{background:rgba(255,255,255,.012);transition:background .25s,transform .25s}#competitions table tbody tr:nth-child(even){background:rgba(255,255,255,.035)}#competitions table tbody tr:hover{background:rgba(242,196,73,.075)}
 #competitions table tbody tr.college-stars-row{background:linear-gradient(90deg,rgba(242,196,73,.19),rgba(242,196,73,.075));box-shadow:inset 4px 0 #e8bd45}#competitions table tbody tr.college-stars-row td{color:#fff1bd;font-weight:750}#competitions table tbody tr.college-stars-row td:first-child{color:#f4cf65;font-size:18px}#competitions .league-club-cell{display:flex;align-items:center;gap:11px;font-weight:700}#competitions .club-badge{border:1px solid rgba(255,255,255,.16);box-shadow:0 5px 16px rgba(0,0,0,.22)}
 .goalkeeper-reveal{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.goalkeeper-reveal .player-reveal-item{min-width:0}.goalkeeper-reveal .player-reveal-item strong{font-size:22px!important}.goalkeeper-reveal .player-reveal-item span{font-size:8px!important}
+/* Goalkeeper profile: five stats in a complete, unclipped two-row layout */
+.goalkeeper-card.expanded{height:590px!important}
+.goalkeeper-card .goalkeeper-reveal{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(58px,auto);gap:7px!important;max-height:0;overflow:hidden}
+.goalkeeper-card.expanded .goalkeeper-reveal{max-height:190px!important;overflow:visible;margin-top:12px!important}
+.goalkeeper-card .goalkeeper-reveal .player-reveal-item{min-height:58px;padding:9px 4px 8px;display:flex;flex-direction:column;justify-content:center}
+.goalkeeper-card .goalkeeper-reveal .player-reveal-item strong{font-size:23px!important;line-height:1}
+.goalkeeper-card .goalkeeper-reveal .player-reveal-item span{font-size:7px!important;line-height:1.2}
+@media(max-width:680px){.goalkeeper-card.expanded{height:555px!important}.goalkeeper-card.expanded .goalkeeper-reveal{max-height:185px!important;gap:5px!important}.goalkeeper-card .goalkeeper-reveal .player-reveal-item{min-height:54px;padding:7px 2px}.goalkeeper-card .goalkeeper-reveal .player-reveal-item strong{font-size:20px!important}.goalkeeper-card .goalkeeper-reveal .player-reveal-item span{font-size:6px!important;letter-spacing:.03em}}
+
 .intro-image{min-height:530px!important;border-radius:30px!important;border:1px solid rgba(242,196,73,.28)!important;box-shadow:0 30px 85px rgba(0,0,0,.48),0 0 0 7px rgba(242,196,73,.035),inset 0 1px rgba(255,255,255,.14)!important;transform:translateZ(0);background-color:#171a14!important;background-size:cover!important;overflow:hidden!important}
 .intro-image:before{inset:13px!important;border:1px solid rgba(255,226,151,.32)!important;border-radius:21px!important;box-shadow:inset 0 0 35px rgba(0,0,0,.12)}
 .intro-image:after{background:linear-gradient(180deg,rgba(4,7,5,.02) 15%,rgba(4,7,5,.10) 42%,rgba(4,7,5,.88) 100%)!important}
@@ -463,6 +472,8 @@ button,a{ -webkit-tap-highlight-color:transparent }
 #competitions .table-scroll tbody tr.league-row td.league-position::before,
 #competitions .table-scroll tbody tr.league-row td.league-position::after{content:none!important;display:none!important}
 @media(max-width:650px){#competitions .table-scroll tbody tr.league-row td.league-position{padding:12px 7px!important;font-size:15px!important}}
+
+.contact-link{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}.contact-link.is-active{cursor:pointer}.contact-link.is-active:hover{background:rgba(244,197,66,.09);border-color:rgba(244,197,66,.4);transform:translateX(3px)}.contact-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:rgba(244,197,66,.12);border:1px solid rgba(244,197,66,.28);color:var(--gold);font-size:20px;font-weight:900}.contact-link.is-disabled{opacity:.58;cursor:default}
 </style>
 </head>
 <body>
@@ -509,14 +520,16 @@ button,a{ -webkit-tap-highlight-color:transparent }
         <div class="eyebrow">Stand with us</div>
         <div class="back-stars-kicker">VIVA COLLEGE STARS <span>✦</span> ONE CLUB. ONE COMMUNITY.</div>
         <h2>BACK THE <span>STARS.</span></h2>
-        <p>For club enquiries, partnerships, media requests or supporter information, connect with the College Stars FC team through our official club channels.</p>
-        <div class="back-stars-status"><span class="status-light"></span> Official club contact details are being prepared</div>
+        <p id="clubContactIntro">For club enquiries, partnerships, media requests or supporter information, connect with the College Stars FC team through our official club channels.</p>
+        <div class="back-stars-status"><span class="status-light"></span> Official club channels · Maseno, Kenya</div>
       </div>
-      <div class="back-stars-contact">
+      <div class="back-stars-contact" id="clubContactCards">
         <div class="contact-heading"><span>GET IN TOUCH</span><b>✦</b></div>
-        <div class="contact-link"><span class="contact-icon">✉</span><div><small>CLUB EMAIL</small><b>Coming soon</b></div><span class="contact-arrow">↗</span></div>
-        <div class="contact-link"><span class="contact-icon">◎</span><div><small>SOCIAL MEDIA</small><b>Coming soon</b></div><span class="contact-arrow">↗</span></div>
-        <div class="contact-link"><span class="contact-icon">⌖</span><div><small>CLUB LOCATION</small><b>Maseno · Kenya</b></div><span class="contact-arrow">↗</span></div>
+        <a class="contact-link" id="contactEmailCard" href="mailto:info@college-stars.example"><span class="contact-icon">✉</span><div><small>CLUB EMAIL</small><b id="contactEmailText">Email the club</b></div><span class="contact-arrow">↗</span></a>
+        <a class="contact-link" id="contactWhatsAppCard" href="#" target="_blank" rel="noopener"><span class="contact-icon">◉</span><div><small>WHATSAPP CHANNEL</small><b id="contactWhatsAppText">Follow our WhatsApp channel</b></div><span class="contact-arrow">↗</span></a>
+        <a class="contact-link" id="contactInstagramCard" href="#" target="_blank" rel="noopener"><span class="contact-icon">◎</span><div><small>INSTAGRAM</small><b id="contactInstagramText">Follow College Stars</b></div><span class="contact-arrow">↗</span></a>
+        <a class="contact-link" id="contactFacebookCard" href="#" target="_blank" rel="noopener"><span class="contact-icon">f</span><div><small>FACEBOOK</small><b id="contactFacebookText">Visit our Facebook page</b></div><span class="contact-arrow">↗</span></a>
+        <div class="contact-link" id="contactLocationCard"><span class="contact-icon">⌖</span><div><small>CLUB LOCATION</small><b id="contactLocationText">Maseno · Kenya</b></div><span class="contact-arrow">✦</span></div>
         <div class="contact-footnote">PARTNERSHIPS · SUPPORTERS · THE COMMUNITY</div>
       </div>
       <div class="back-stars-watermark">STARS</div>
@@ -651,7 +664,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const assists=row.assists??stat.assists??'—';
   const goalkeeper=/goalkeeper|goalie|keeper|\bGK\b/i.test(String(row.player_type||row.position||''));
   const saves=row.saves??stat.saves??'—';const conceded=row.goals_conceded??stat.goals_conceded??'—';const penalties=row.penalties_saved??stat.penalties_saved??'—';const cleanSheets=row.clean_sheets??stat.clean_sheets??'—';
-  return `<article class="${staff?'staff-card':'player-card'} glass" role="button" tabindex="0" aria-expanded="false" data-matches="${esc(matches)}" data-goals="${esc(goals)}" data-assists="${esc(assists)}">
+  return `<article class="${staff?'staff-card':goalkeeper?'player-card goalkeeper-card':'player-card'} glass" role="button" tabindex="0" aria-expanded="false" data-matches="${esc(matches)}" data-goals="${esc(goals)}" data-assists="${esc(assists)}">
    <div class="${staff?'staff-photo':'player-photo'}">${photo?`<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div>
    ${staff?`<span class="staff-number">${esc(number)}</span>`:`<span class="player-number">${esc(number)}</span>`}
    <div class="player-info"><small>${esc(position)} <span class="player-open-icon">↗</span></small><h3>${esc(name)}</h3>
@@ -775,6 +788,11 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   if(v.about_layout==='image-left')section.querySelector('.intro-grid')?.classList.add('about-image-left');
  }catch(e){console.warn('Club story content could not load:',e.message)}
 })();
+</script>
+
+
+<script id="college-stars-contact-settings">
+(async()=>{const client=window.supabaseClient||(window.supabase&&window.supabase.createClient('https://pkvtsvxpqwyhjpbdixra.supabase.co','sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b'));if(!client)return;try{const keys=['club_email','club_email_url','club_whatsapp_url','club_whatsapp_label','club_instagram_url','club_facebook_url','club_location','contact_copy'];const {data,error}=await client.from('site_content').select('key,value').in('key',keys);if(error)throw error;const v=Object.fromEntries((data||[]).map(r=>[r.key,(r.value||'').trim()]));const put=(id,value)=>{const el=document.getElementById(id);if(el&&value)el.textContent=value};put('clubContactIntro',v.contact_copy);put('contactEmailText',v.club_email||'Email the club');put('contactWhatsAppText',v.club_whatsapp_label||'Follow our WhatsApp channel');put('contactInstagramText',v.club_instagram_url?'Follow College Stars on Instagram':'Instagram details coming soon');put('contactFacebookText',v.club_facebook_url?'Visit our Facebook page':'Facebook details coming soon');put('contactLocationText',v.club_location||'Maseno · Kenya');const setLink=(id,url)=>{const el=document.getElementById(id);if(url){el.href=url;el.classList.add('is-active')}else{el.removeAttribute('href');el.classList.add('is-disabled');el.setAttribute('aria-disabled','true')}};const emailUrl=v.club_email_url||(v.club_email?'mailto:'+v.club_email:'');setLink('contactEmailCard',emailUrl);setLink('contactWhatsAppCard',v.club_whatsapp_url);setLink('contactInstagramCard',v.club_instagram_url);setLink('contactFacebookCard',v.club_facebook_url);if(v.club_location){const loc=document.getElementById('contactLocationCard');loc.title=v.club_location;}}catch(e){console.warn('Club contact settings could not be loaded:',e.message)}})();
 </script>
 
 </body>
