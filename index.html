@@ -1452,6 +1452,31 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   overview.innerHTML=html;
  }
  renderSelector();renderNext();renderOverview();
+ // Keep the public Match Centre synchronized with admin saves without requiring
+ // visitors to reload the page. Live fixtures are re-evaluated on every refresh.
+ let csfcPublicRefreshBusy=false;
+ const refreshPublicMatchData=async()=>{
+  if(csfcPublicRefreshBusy||document.visibilityState==='hidden')return;
+  csfcPublicRefreshBusy=true;
+  try{
+   const [latestCompetitions,latestFixtures]=await Promise.all([get('competitions'),get('fixtures')]);
+   competitions=(latestCompetitions||[]).filter(c=>c.is_published!==false);
+   fixtures=latestFixtures||[];
+   const retained=competitions.find(c=>String(c.id)===String(activeCompetitionId));
+   if(retained){activeCompetition=retained;}
+   else if(!activeCompetition||!competitions.some(c=>String(c.id)===String(activeCompetition.id))){
+    activeCompetition=competitions.find(c=>norm(c.category)==='league')||competitions[0]||null;
+    activeCompetitionId=String(activeCompetition?.id||'');
+    if(activeCompetitionId)localStorage.setItem('csfc_home_competition_id',activeCompetitionId);
+   }
+   renderSelector();renderNext();renderOverview();
+  }catch(e){console.warn('Public Match Centre refresh failed:',e.message||e);}
+  finally{csfcPublicRefreshBusy=false;}
+ };
+ window.csfcRefreshPublicMatchCentre=refreshPublicMatchData;
+ window.csfcPublicMatchRefreshTimer=setInterval(refreshPublicMatchData,15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPublicMatchData()});
+ window.addEventListener('focus',refreshPublicMatchData);
 })();
 </script>
 
