@@ -718,7 +718,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .csfc-detail-muted{color:#929292;font-size:11px}
 @media(max-width:480px){.csfc-detail-columns{grid-template-columns:1fr}.home-team-badge{width:54px;height:54px;border-radius:16px}.home-team-badge img{width:44px!important;height:44px!important}}
 @media(prefers-reduced-motion:reduce){#app-panel-home .home-next-match,#app-panel-home .home-next-match:before{animation:none!important}}
-.csfc-team-goal{display:flex;flex-direction:column;gap:3px;color:#e9c45d;font-size:9px;font-weight:700;line-height:1.35;text-align:center}.csfc-goal-row{display:flex;align-items:center;gap:10px;padding:9px 0}.csfc-goal-row svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#e9c45d;stroke-width:1.8}.csfc-goal-row strong,.csfc-goal-row small{display:block}.csfc-goal-row small{margin-top:3px;color:#b9b9b9;font-size:10px}
+.csfc-team-goal{display:flex;flex-direction:column;gap:4px;color:#e9c45d;font-size:9px;font-weight:700;line-height:1.35;text-align:center}.csfc-team-goal span{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}.csfc-team-goal svg{width:12px;height:12px;flex:0 0 12px;fill:none;stroke:#e9c45d;stroke-width:1.8}.home-card-heading.is-live-match .home-eyebrow{color:#ff7777}.home-card-heading.is-live-match h2{color:#fff}.csfc-goal-row{display:flex;align-items:center;gap:10px;padding:9px 0}.csfc-goal-row svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#e9c45d;stroke-width:1.8}.csfc-goal-row strong,.csfc-goal-row small{display:block}.csfc-goal-row small{margin-top:3px;color:#b9b9b9;font-size:10px}
 </style>
 </head>
 <body>
@@ -737,7 +737,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
   <div id="homeCompetitionSelector" class="home-competition-selector"><span class="home-loading">Loading competitions...</span></div>
  </div>
  <section class="home-next-match">
-  <div class="home-card-heading"><div><span class="home-eyebrow">UP NEXT</span><h2>THE NEXT MATCH</h2></div><span class="home-live-mark">● MATCHDAY</span></div>
+  <div class="home-card-heading" id="homeMatchHeading"><div><span class="home-eyebrow" id="homeMatchEyebrow">UP NEXT</span><h2 id="homeMatchHeadingTitle">THE NEXT MATCH</h2></div><span class="home-live-mark" id="homeMatchdayMark">● MATCHDAY</span></div>
   <div id="homeNextMatch"><div class="home-loading">Loading the next fixture...</div></div>
   <a class="home-match-centre" href="#matches" id="homeMatchCentre">MATCH CENTRE <span aria-hidden="true">↗</span></a>
  </section>
@@ -1303,8 +1303,9 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const homeLogo=f.home_team_logo||(home?clubLogo:legacy),awayLogo=f.away_team_logo||(home?legacy:clubLogo);
   const badge=(src,name)=>src?'<span class="home-team-badge"><img src="'+esc2(src)+'" alt="'+esc2(name)+'" onload="window.adaptLogoBackground&&window.adaptLogoBackground(this)"></span>':'<span class="home-team-badge home-team-placeholder"></span>';
   const events=String(f.match_events||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);
-  const goals=events.filter(x=>/goal|scored/i.test(x));
-  const goalHtml=goals.length?goals.map(x=>{let m=x.match(/(\d{1,3})\s*['’′]/),a=x.match(/assist(?:ed by)?\s*[:—-]?\s*([^|,]+)/i),parts=x.split('|').map(y=>y.trim());let scorer=parts.find((y,i)=>i>0&&!/assist|home|away|team/i.test(y))||x.replace(/^.*?goal\s*[:—-]?\s*/i,'').split('|')[0];let assist=a?a[1].trim():(parts.find(y=>/^assist/i.test(y))||'').replace(/^assist\s*[:—-]?\s*/i,'');return '<div class="csfc-goal-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg><div><strong>'+esc2(scorer)+'</strong><small>'+(m?m[1]+"' · ":'')+'GOAL'+(assist?' · Assist: '+esc2(assist):'')+'</small></div></div>'}).join(''):'<p class="csfc-detail-muted">No goals recorded yet.</p>';
+  const parseGoal=x=>{const minute=(x.match(/(?:^|\s)(\d{1,3})\s*['’′]/)||[])[1]||'';const assist=(x.match(/assist(?:ed by)?\s*[:—-]\s*([^|,;]+)/i)||[])[1]?.trim()||'';const pipe=x.split('|').map(v=>v.trim());let scorer=pipe.length>1?(pipe.find((v,i)=>i>0&&!/^(assist|team)\s*[:=—-]?/i.test(v))||''):'';if(!scorer)scorer=(x.match(/goal\s*[:—–-]\s*([^|;]+)/i)||[])[1]?.trim()||x.replace(/^.*?\bgoal\b\s*/i,'').replace(/^[:—–-]+\s*/,'').trim();return {minute,assist,scorer:scorer||'Goal scorer'};};
+  const goals=events.filter(x=>/\bgoal\b|scored/i.test(x)).map(parseGoal);
+  const goalHtml=goals.length?goals.map(g=>'<div class="csfc-goal-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg><div><strong>'+esc2(g.scorer)+'</strong><small>'+(g.minute?g.minute+"' · ":'')+'GOAL'+(g.assist?' · Assist: '+esc2(g.assist):'')+'</small></div></div>').join(''):'<p class="csfc-detail-muted">No goals recorded yet.</p>';
   const line=v=>String(v||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
   const list=v=>{let a=line(v);return a.length?'<ul>'+a.map(x=>'<li>'+esc2(x)+'</li>').join('')+'</ul>':'<p class="csfc-detail-muted">Not published yet.</p>'};
   const content=modal.querySelector('#csfcMatchContent');
@@ -1322,33 +1323,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   selector.querySelectorAll("[data-home-category]").forEach(b=>b.addEventListener("click",()=>{
    active=b.dataset.homeCategory;
    localStorage.setItem("csfc_home_competition_category",active);
-   // Match Centre detail sheet: fields are read from the same admin-managed fixture record.
- const ensureMatchDetails=()=>{
-  let modal=document.getElementById('csfcMatchDetails');
-  if(modal)return modal;
-  modal=document.createElement('div');modal.id='csfcMatchDetails';modal.className='csfc-match-details';modal.hidden=true;
-  modal.innerHTML='<div class="csfc-match-details-backdrop" data-close-match></div><section class="csfc-match-details-sheet" role="dialog" aria-modal="true" aria-labelledby="csfcMatchTitle"><button class="csfc-match-close" type="button" data-close-match aria-label="Close">×</button><div id="csfcMatchContent"></div></section>';
-  document.body.appendChild(modal);
-  modal.querySelectorAll('[data-close-match]').forEach(x=>x.addEventListener('click',()=>{modal.hidden=true}));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
-  return modal;
- };
- const openMatchDetails=()=>{
-  const f=window.csfcSelectedFixture;if(!f)return;
-  const modal=ensureMatchDetails(),content=modal.querySelector('#csfcMatchContent');
-  const line=(v)=>String(v||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
-  const list=(v)=>{const a=line(v);return a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="csfc-detail-muted">Not published yet.</p>'};
-  const live=isLive(f),ft=isResult(f),has=hasScore(f);
-  const minute=f.live_minute??f.minute??'';
-  const state=live?'LIVE '+(minute?esc(minute)+"'":''):ft?'FULL TIME':esc(f.status||'UPCOMING');
-  const home=isStars(f.home_team),clubLogo=document.querySelector('.crest-logo img')?.src||'',legacyLogo=f.opponent_logo||'';
-  const homeLogo=f.home_team_logo||(home?clubLogo:legacyLogo),awayLogo=f.away_team_logo||(home?legacyLogo:clubLogo);
-  const detailBadge=(src,name)=>src?'<span class="home-team-badge"><img src="'+esc(src)+'" alt="'+esc(name)+'" crossorigin="anonymous" onload="window.adaptLogoBackground&&window.adaptLogoBackground(this)"></span>':'<span class="home-team-badge home-team-placeholder" aria-label="'+esc(name)+' crest"></span>';
-  content.innerHTML='<div class="csfc-detail-kicker">COLLEGE STARS FC · MATCH CENTRE</div><div class="csfc-detail-teams"><div class="csfc-detail-team">'+detailBadge(homeLogo,f.home_team||'Home')+'<strong>'+esc(f.home_team||'Home')+'</strong></div><div class="csfc-detail-team">'+detailBadge(awayLogo,f.away_team||'Away')+'<strong>'+esc(f.away_team||'Away')+'</strong></div></div><h2 id="csfcMatchTitle">'+esc(f.home_team||'Home')+' vs '+esc(f.away_team||'Away')+'</h2><div class="csfc-detail-score">'+(has?esc(f.home_score)+' – '+esc(f.away_score):'VS')+'</div><div class="csfc-detail-state '+(live?'live':ft?'ft':'')+'">'+state+'</div><p class="csfc-detail-meta">'+esc(dateText(f.match_date))+' · '+esc(f.venue||'Venue to be confirmed')+'<br>'+esc(f.competition||'College Stars FC')+'</p><div class="csfc-detail-columns"><section><h3>HOME LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.home_formation||'Formation not published')+'</p>'+list(f.home_lineup)+'</section><section><h3>AWAY LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.away_formation||'Formation not published')+'</p>'+list(f.away_lineup)+'</section></div><section class="csfc-detail-events"><h3>MATCH EVENTS</h3>'+list(f.match_events)+'</section>';
-  modal.hidden=false;
- };
- document.getElementById('homeMatchCentre')?.addEventListener('click',e=>{e.preventDefault();openMatchDetails()});
- renderSelector();renderNext();renderOverview();
+   renderSelector();renderNext();renderOverview();
   }));
  }
  function renderNext(){
@@ -1362,6 +1337,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const featured=teamFixtures.find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true')||relevant().find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true');
   const f=live[0]||featured||preferred[0]||upcoming(teamFixtures)[0]||relevant().filter(isResult).sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0))[0];
   const large=nextBox.closest('.home-next-match');
+  const heading=document.getElementById('homeMatchHeading');
 
   if(!f){
    nextBox.innerHTML=`<div class="home-loading">No upcoming ${esc(active.toLowerCase())} fixture has been announced yet.</div>`;
@@ -1369,6 +1345,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
    return;
   }
 
+  if(heading){heading.classList.toggle('is-live-match',isLive(f));const eyebrow=document.getElementById('homeMatchEyebrow'),title=document.getElementById('homeMatchHeadingTitle'),mark=document.getElementById('homeMatchdayMark');if(eyebrow)eyebrow.textContent=isLive(f)?'LIVE NOW':isResult(f)?'LATEST RESULT':'UP NEXT';if(title)title.textContent=isLive(f)?'LIVE MATCH CENTRE':isResult(f)?'FULL TIME':'THE NEXT MATCH';if(mark)mark.hidden=isLive(f);}
   const home=isStars(f.home_team);
   const homeName=f.home_team||"Home";
   const awayName=f.away_team||"Opponent";
@@ -1383,11 +1360,11 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
    :`<span class="home-team-badge home-team-placeholder" aria-label="${esc(name)} crest"><svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 57 12v23c0 17-10 27-25 34C17 62 7 52 7 35V12z"/><path d="M32 13 48 19v16c0 11-6 18-16 24-10-6-16-13-16-24V19z"/></svg></span>`;
   const statusLabel=isLive(f)?`<span class="home-match-state live" id="csfcHomeLiveClock">● LIVE</span>`:isResult(f)?'<span class="home-match-state ft">FULL TIME</span>':'<span class="home-match-state upcoming">UPCOMING</span>';
   const scoreMarkup=hasScore(f)?`${esc(f.home_score)} – ${esc(f.away_score)}`:"VS";
-  const teamGoalInfo=(side)=>{if(!isLive(f))return '';const rows=String(f.match_events||'').split(/[\n;]+/).map(x=>x.trim()).filter(x=>/goal|scored/i.test(x)&&new RegExp('team\\s*[:=]\\s*'+side,'i').test(x));if(!rows.length)return '';return '<small class="csfc-team-goal">'+rows.map(x=>{const m=x.match(/(\d{1,3})\s*['’′]/),a=x.match(/assist(?:ed by)?\s*[:—-]?\s*([^|,]+)/i),parts=x.split('|').map(y=>y.trim()),name=parts.find((y,i)=>i>0&&!/assist|team/i.test(y))||x.replace(/^.*?goal\s*[:—-]?\s*/i,'').split('|')[0];return '<span>'+esc(name)+(m?' · '+m[1]+"'":'')+(a?' · A: '+esc(a[1].trim()):'')+'</span>'}).join('')+'</small>';};
+  const teamGoalInfo=(side,teamName)=>{if(!isLive(f))return '';const rows=String(f.match_events||'').split(/[\n;]+/).map(x=>x.trim()).filter(x=>/\bgoal\b|scored/i.test(x)).map(x=>{const minute=(x.match(/(?:^|\s)(\d{1,3})\s*['’′]/)||[])[1]||'';const assist=(x.match(/assist(?:ed by)?\s*[:—-]\s*([^|,;]+)/i)||[])[1]?.trim()||'';const team=(x.match(/team\s*[:=]\s*(home|away)/i)||[])[1]?.toLowerCase()||'';const pipe=x.split('|').map(v=>v.trim());let scorer=pipe.length>1?(pipe.find((v,i)=>i>0&&!/^(assist|team)\s*[:=—-]?/i.test(v))||''):'';if(!scorer)scorer=(x.match(/goal\s*[:—–-]\s*([^|;]+)/i)||[])[1]?.trim()||x.replace(/^.*?\bgoal\b\s*/i,'').replace(/^[:—–-]+\s*/,'').trim();return {team,minute,assist,scorer:scorer||'Goal scorer'};}).filter(g=>g.team===side.toLowerCase()||(!g.team&&new RegExp('team\\s*[:=]\\s*'+side,'i').test(g.raw||'')));if(!rows.length)return '';return '<small class="csfc-team-goal">'+rows.map(g=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>'+esc(g.scorer)+(g.minute?' · '+g.minute+"'":'')+(g.assist?' · Assist: '+esc(g.assist):'')+'</span>').join('')+'</small>';};
   nextBox.innerHTML=`<div class="home-match-card">
-   <div class="home-match-team">${badge(homeLogo,homeName)}${esc(homeName)}${teamGoalInfo('Home')}</div>
+   <div class="home-match-team">${badge(homeLogo,homeName)}${esc(homeName)}${teamGoalInfo('home',homeName)}</div>
    <div class="home-match-centre-score"><div class="home-match-vs">${scoreMarkup}</div>${statusLabel}</div>
-   <div class="home-match-team">${badge(awayLogo,awayName)}${esc(awayName)}${teamGoalInfo('Away')}</div>
+   <div class="home-match-team">${badge(awayLogo,awayName)}${esc(awayName)}${teamGoalInfo('away',awayName)}</div>
   </div><div class="home-match-meta">${isLive(f)?`${esc(f.venue||"Venue to be confirmed")} · ${esc(f.competition||active)}`:`${esc(dateText(f.match_date))} · ${esc(f.venue||"Venue to be confirmed")}<br>${esc(f.competition||active)}`}</div>`;
 
   const safeBg=v=>String(v||'').replace(/["'\\\r\n]/g,'');
