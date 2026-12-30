@@ -702,7 +702,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .home-match-state.ft,.csfc-detail-state.ft{color:#e7c45a}
 .home-competition-option img{width:27px;height:27px;object-fit:contain;border-radius:0;background:transparent}
 .home-category-icon{display:grid;place-items:center;width:27px;height:27px}.home-category-icon svg{width:25px;height:25px;fill:none;stroke:#e9c45d;stroke-width:1.7}
-.csfc-match-details[hidden]{display:none}.csfc-match-details{position:fixed;inset:0;z-index:99999;display:grid;place-items:end center}
+.csfc-detail-teams{display:flex;justify-content:space-around;align-items:flex-start;gap:22px;margin:20px auto 8px;max-width:430px}.csfc-detail-team{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:12px}.csfc-detail-team .home-team-badge{width:66px;height:72px;margin:0}.csfc-detail-team strong{max-width:100%;overflow-wrap:anywhere}.csfc-match-details[hidden]{display:none}.csfc-match-details{position:fixed;inset:0;z-index:99999;display:grid;place-items:end center}
 .csfc-match-details-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
 .csfc-match-details-sheet{position:relative;width:min(100%,720px);max-height:88vh;overflow:auto;padding:28px 22px 36px;background:linear-gradient(145deg,#171817,#090a0b);border:1px solid rgba(232,194,72,.3);border-radius:24px 24px 0 0;color:#f7f4e9}
 .csfc-match-close{position:absolute;right:17px;top:13px;border:0;background:transparent;color:#eac75d;font-size:30px}
@@ -1320,7 +1320,10 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const live=isLive(f),ft=isResult(f),has=hasScore(f);
   const minute=f.live_minute??f.minute??'';
   const state=live?'LIVE '+(minute?esc(minute)+"'":''):ft?'FULL TIME':esc(f.status||'UPCOMING');
-  content.innerHTML='<div class="csfc-detail-kicker">COLLEGE STARS FC · MATCH CENTRE</div><h2 id="csfcMatchTitle">'+esc(f.home_team||'Home')+' vs '+esc(f.away_team||'Away')+'</h2><div class="csfc-detail-score">'+(has?esc(f.home_score)+' – '+esc(f.away_score):'VS')+'</div><div class="csfc-detail-state '+(live?'live':ft?'ft':'')+'">'+state+'</div><p class="csfc-detail-meta">'+esc(dateText(f.match_date))+' · '+esc(f.venue||'Venue to be confirmed')+'<br>'+esc(f.competition||'College Stars FC')+'</p><div class="csfc-detail-columns"><section><h3>HOME LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.home_formation||'Formation not published')+'</p>'+list(f.home_lineup)+'</section><section><h3>AWAY LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.away_formation||'Formation not published')+'</p>'+list(f.away_lineup)+'</section></div><section class="csfc-detail-events"><h3>MATCH EVENTS</h3>'+list(f.match_events)+'</section>';
+  const home=isStars(f.home_team),clubLogo=document.querySelector('.crest-logo img')?.src||'',legacyLogo=f.opponent_logo||'';
+  const homeLogo=f.home_team_logo||(home?clubLogo:legacyLogo),awayLogo=f.away_team_logo||(home?legacyLogo:clubLogo);
+  const detailBadge=(src,name)=>src?'<span class="home-team-badge"><img src="'+esc(src)+'" alt="'+esc(name)+'" crossorigin="anonymous" onload="window.adaptLogoBackground&&window.adaptLogoBackground(this)"></span>':'<span class="home-team-badge home-team-placeholder" aria-label="'+esc(name)+' crest"></span>';
+  content.innerHTML='<div class="csfc-detail-kicker">COLLEGE STARS FC · MATCH CENTRE</div><div class="csfc-detail-teams"><div class="csfc-detail-team">'+detailBadge(homeLogo,f.home_team||'Home')+'<strong>'+esc(f.home_team||'Home')+'</strong></div><div class="csfc-detail-team">'+detailBadge(awayLogo,f.away_team||'Away')+'<strong>'+esc(f.away_team||'Away')+'</strong></div></div><h2 id="csfcMatchTitle">'+esc(f.home_team||'Home')+' vs '+esc(f.away_team||'Away')+'</h2><div class="csfc-detail-score">'+(has?esc(f.home_score)+' – '+esc(f.away_score):'VS')+'</div><div class="csfc-detail-state '+(live?'live':ft?'ft':'')+'">'+state+'</div><p class="csfc-detail-meta">'+esc(dateText(f.match_date))+' · '+esc(f.venue||'Venue to be confirmed')+'<br>'+esc(f.competition||'College Stars FC')+'</p><div class="csfc-detail-columns"><section><h3>HOME LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.home_formation||'Formation not published')+'</p>'+list(f.home_lineup)+'</section><section><h3>AWAY LINE-UP</h3><p class="csfc-detail-muted">'+esc(f.away_formation||'Formation not published')+'</p>'+list(f.away_lineup)+'</section></div><section class="csfc-detail-events"><h3>MATCH EVENTS</h3>'+list(f.match_events)+'</section>';
   modal.hidden=false;
  };
  document.getElementById('homeMatchCentre')?.addEventListener('click',e=>{e.preventDefault();openMatchDetails()});
@@ -1334,7 +1337,9 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   }).sort((a,b)=>(date(a.match_date)?.getTime()||Infinity)-(date(b.match_date)?.getTime()||Infinity));
   const live=relevant().filter(isLive);
   const preferred=upcoming(relevant());
-  const f=live[0]||preferred[0]||upcoming(teamFixtures)[0]||relevant().filter(isResult).sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0))[0];
+  // Admin-selected Match Centre fixture stays featured through Live and Full Time.
+  const featured=teamFixtures.find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true')||relevant().find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true');
+  const f=featured||live[0]||preferred[0]||upcoming(teamFixtures)[0]||relevant().filter(isResult).sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0))[0];
   const large=nextBox.closest('.home-next-match');
 
   if(!f){
