@@ -687,12 +687,12 @@ button,a{ -webkit-tap-highlight-color:transparent }
 </style>
 <style id="csfc-match-centre-upgrade">
 /* Cinematic Match Centre: image covers the heading and match content, with a slow ambient drift. */
-#app-panel-home .home-next-match{position:relative;isolation:isolate;overflow:hidden;background-color:#0d0d0d!important;background-size:112% auto!important;animation:csfcMatchDrift 24s ease-in-out infinite alternate}
-#app-panel-home .home-next-match:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--home-match-bg,none);background-size:112% auto;background-position:center;background-repeat:no-repeat;animation:csfcMatchDrift 24s ease-in-out infinite alternate;pointer-events:none}
+#app-panel-home .home-next-match{position:relative;isolation:isolate;overflow:hidden;background:#08090b!important;background-image:none!important}
+#app-panel-home .home-next-match:before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(100deg,rgba(0,0,0,.74) 0%,rgba(0,0,0,.48) 52%,rgba(0,0,0,.70) 100%),var(--home-match-bg,none);background-size:cover;background-position:center;background-repeat:no-repeat;animation:csfcMatchDrift 28s ease-in-out infinite alternate;pointer-events:none}
 #app-panel-home .home-next-match>*{position:relative;z-index:1}
-@keyframes csfcMatchDrift{from{background-position:48% 48%;background-size:108% auto}to{background-position:54% 54%;background-size:120% auto}}
-.home-team-badge{display:grid;place-items:center;width:58px;height:66px;margin:0 auto 8px;background:var(--logo-bg,#252016);clip-path:polygon(50% 0,94% 13%,91% 68%,50% 100%,9% 68%,6% 13%);filter:drop-shadow(0 5px 9px rgba(0,0,0,.35))}
-.home-team-badge img{width:43px!important;height:48px!important;object-fit:contain!important;background:transparent!important}
+@keyframes csfcMatchDrift{from{background-position:48% 48%}to{background-position:54% 54%}}
+.home-team-badge{display:grid;place-items:center;width:58px;height:66px;margin:0 auto 8px;background:var(--logo-bg,linear-gradient(145deg,#292313,#101114));clip-path:polygon(50% 0,94% 13%,91% 68%,50% 100%,9% 68%,6% 13%);filter:drop-shadow(0 5px 9px rgba(0,0,0,.35));overflow:hidden}
+.home-team-badge img{width:48px!important;height:54px!important;object-fit:contain!important;background:transparent!important;clip-path:none!important;filter:drop-shadow(0 1px 2px rgba(255,255,255,.38)) drop-shadow(0 4px 7px rgba(0,0,0,.8))}
 .home-team-placeholder{color:#e9bd42}.home-team-placeholder svg{width:34px;fill:none;stroke:currentColor;stroke-width:2}
 .home-match-centre-score{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:72px}
 .home-match-centre-score .home-match-vs{font-size:clamp(20px,5vw,30px);font-weight:900;letter-spacing:.04em;color:#fff}
@@ -977,7 +977,25 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  const logo=(url,name)=>`<span class="club-badge adaptive-logo-holder">${url?`<img src="${esc(url)}" alt="${esc(name)} badge" loading="lazy" crossorigin="anonymous" onload="adaptLogoBackground(this)" onerror="this.closest('.adaptive-logo-holder').style.setProperty('--logo-bg','transparent')">`:'<span aria-hidden="true">✦</span>'}</span>`;
  // Sample the image's corner pixels so each badge holder uses that logo's own
  // background colour, rather than forcing every club to white or charcoal.
- window.adaptLogoBackground=function(img){try{const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=Math.min(w,96);c.height=Math.min(h,96);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data,pts=[];const pw=Math.max(1,Math.floor(c.width*.12)),ph=Math.max(1,Math.floor(c.height*.12));for(const [sx,sy] of [[0,0],[c.width-pw,0],[0,c.height-ph],[c.width-pw,c.height-ph]])for(let yy=sy;yy<sy+ph;yy+=2)for(let xx=sx;xx<sx+pw;xx+=2){const i=(yy*c.width+xx)*4;if(d[i+3]>225)pts.push([d[i],d[i+1],d[i+2]])}if(!pts.length)return;const avg=[0,1,2].map(k=>Math.round(pts.reduce((a,p)=>a+p[k],0)/pts.length));img.closest('.adaptive-logo-holder').style.setProperty('--logo-bg',`rgb(${avg.join(',')})`)}catch(e){img.closest('.adaptive-logo-holder')?.style.setProperty('--logo-bg','transparent')}};
+ // Remove a flat or near-flat background connected to the image edges, preserving the crest artwork.
+ window.prepareMatchLogo=function(img){
+  try{
+   if(img.dataset.csfcProcessed==='1')return;
+   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+   const im=x.getImageData(0,0,w,h),d=im.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+   const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]];
+   const refs=corners.map(([cx,cy])=>{const k=(cy*w+cx)*4;return [d[k],d[k+1],d[k+2]]});
+   const threshold=48,near=(i)=>refs.some(q=>{const dr=d[i]-q[0],dg=d[i+1]-q[1],db=d[i+2]-q[2];return dr*dr+dg*dg+db*db<=threshold*threshold*3});
+   let head=0,tail=0;
+   function add(px,py){if(px<0||py<0||px>=w||py>=h)return;const n=py*w+px;if(seen[n])return;seen[n]=1;const k=n*4;if(d[k+3]>0&&near(k)){queue[tail++]=n}}
+   for(let xx=0;xx<w;xx++){add(xx,0);add(xx,h-1)}for(let yy=0;yy<h;yy++){add(0,yy);add(w-1,yy)}
+   while(head<tail){const n=queue[head++],xx=n%w,yy=(n/w)|0,k=n*4;d[k+3]=0;add(xx+1,yy);add(xx-1,yy);add(xx,yy+1);add(xx,yy-1)}
+   x.putImageData(im,0,0);img.dataset.csfcProcessed='1';img.src=c.toDataURL('image/png');
+  }catch(e){img.style.filter='drop-shadow(0 1px 2px rgba(255,255,255,.4)) drop-shadow(0 4px 7px rgba(0,0,0,.8))'}
+ };
+ window.adaptLogoBackground=function(img){try{const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=Math.min(w,96);c.height=Math.min(h,96);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data,pts=[];const pw=Math.max(1,Math.floor(c.width*.12)),ph=Math.max(1,Math.floor(c.height*.12));for(const [sx,sy] of [[0,0],[c.width-pw,0],[0,c.height-ph],[c.width-pw,c.height-ph]])for(let yy=sy;yy<sy+ph;yy+=2)for(let xx=sx;xx<sx+pw;xx+=2){const i=(yy*c.width+xx)*4;if(d[i+3]>225)pts.push([d[i],d[i+1],d[i+2]])}if(!pts.length)return;const avg=[0,1,2].map(k=>Math.round(pts.reduce((a,p)=>a+p[k],0)/pts.length));img.closest('.adaptive-logo-holder,.home-team-badge')?.style.setProperty('--logo-bg',`rgb(${avg.join(',')})`)}catch(e){img.closest('.adaptive-logo-holder,.home-team-badge')?.style.setProperty('--logo-bg','linear-gradient(145deg,#292313,#101114)')}};
  async function get(table){const {data,error}=await client.from(table).select('*').limit(300);if(error)throw error;return data||[]}
  async function seasonControl(anchorId,id,rows,onChange){let seasonRows=[];try{seasonRows=await get('club_seasons')}catch(e){}let names=[...new Set([...seasonRows.map(x=>x.name),...rows.map(x=>x.season).filter(Boolean)])].sort((a,b)=>String(b).localeCompare(String(a),undefined,{numeric:true}));const current=seasonRows.find(x=>x.is_current)?.name||names[0]||'';const el=document.createElement('div');el.className='season-picker public-season-picker';el.innerHTML=`<button type="button" class="season-picker-trigger" id="${id}Trigger" aria-expanded="false"><span>SEASON</span><strong id="${id}Current">${esc(current||'Select season')}</strong><span>âŒ„</span></button><div class="season-picker-menu" id="${id}Menu" hidden>${names.map(n=>`<button type="button" class="season-picker-option" data-season="${esc(n)}" aria-selected="${n===current?'true':'false'}">${esc(n)}<small>${n===current?'CURRENT SEASON':'View this season'}</small></button>`).join('')}<button type="button" class="season-picker-option" data-season="__all" aria-selected="false">All seasons<small>View every season</small></button></div>`;const anchor=document.getElementById(anchorId);if(anchorId==='leagueTableBody'){const panel=anchor?.closest('.competition-panel');const title=panel?.querySelector('.panel-title');if(title)title.insertAdjacentElement('afterend',el)}else if(anchor)anchor.insertAdjacentElement('beforebegin',el);const trigger=el.querySelector('.season-picker-trigger'),menu=el.querySelector('.season-picker-menu');trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});el.querySelectorAll('[data-season]').forEach(btn=>btn.addEventListener('click',()=>{const val=btn.dataset.season;el.querySelector(`#${id}Current`).textContent=val==='__all'?'All seasons':val;el.querySelectorAll('[data-season]').forEach(x=>x.setAttribute('aria-selected',String(x===btn)));menu.hidden=true;trigger.setAttribute('aria-expanded','false');onChange(val)}));document.addEventListener('click',e=>{if(!el.contains(e.target)){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}});return current||'__all'}
  // League standings: position is controlled in the admin editor; fallback ordering is points then GD.
@@ -1350,7 +1368,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const awayLogo=f.away_team_logo||(home?legacyLogo:clubLogo);
 
   const badge=(src,name)=>src
-   ?`<span class="home-team-badge"><img src="${esc(src)}" alt="${esc(name)}" crossorigin="anonymous" onload="window.adaptLogoBackground&&window.adaptLogoBackground(this)" onerror="this.style.display='none'"></span>`
+   ?`<span class="home-team-badge"><img src="${esc(src)}" alt="${esc(name)}" crossorigin="anonymous" onload="window.prepareMatchLogo&&window.prepareMatchLogo(this)" onerror="this.style.display='none'"></span>`
    :`<span class="home-team-badge home-team-placeholder" aria-label="${esc(name)} crest"><svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 57 12v23c0 17-10 27-25 34C17 62 7 52 7 35V12z"/><path d="M32 13 48 19v16c0 11-6 18-16 24-10-6-16-13-16-24V19z"/></svg></span>`;
   const statusLabel=isLive(f)?`<span class="home-match-state live">● LIVE ${esc(f.live_minute??f.minute??"")}${(f.live_minute??f.minute)!==undefined?"'":""}</span>`:isResult(f)?'<span class="home-match-state ft">FULL TIME</span>':'<span class="home-match-state upcoming">UPCOMING</span>';
   const scoreMarkup=hasScore(f)?`${esc(f.home_score)} – ${esc(f.away_score)}`:"VS";
@@ -1364,11 +1382,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   if(large){
    large.style.setProperty('--home-match-bg',f.match_background?`url("${safeBg(f.match_background)}")`:'none');
    large.classList.toggle('has-match-background',!!f.match_background);
-   large.style.backgroundImage=f.match_background
-    ?`linear-gradient(90deg,rgba(5,5,5,.78),rgba(5,5,5,.48)),url("${safeBg(f.match_background)}")`
-    :'none';
-   large.style.backgroundSize='cover';
-   large.style.backgroundPosition='center';
+   large.style.backgroundImage='none';
   }
 
   window.csfcSelectedFixture=f;
@@ -1376,11 +1390,8 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   if(matchLink)matchLink.href='#match-details';
   const small=nextBox.querySelector('.home-match-card');
   if(small){
-   small.style.backgroundImage=f.match_card_background
-    ?`linear-gradient(90deg,rgba(5,5,5,.76),rgba(5,5,5,.42)),url("${safeBg(f.match_card_background)}")`
-    :'none';
-   small.style.backgroundSize='cover';
-   small.style.backgroundPosition='center';
+   small.style.backgroundImage='none';
+   small.style.backgroundColor='transparent';
   }
  }function renderOverview(){
   const group=getGroup();
