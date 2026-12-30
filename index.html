@@ -1274,6 +1274,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  const overview=document.getElementById("homeCompetitionOverview");
  if(!selector||!nextBox||!overview)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const logo=(url,name)=>`<span class="club-badge adaptive-logo-holder">${url?`<img src="${esc(url)}" alt="${esc(name)} badge" loading="lazy" crossorigin="anonymous" onload="adaptLogoBackground(this)" onerror="this.closest('.adaptive-logo-holder').style.setProperty('--logo-bg','transparent')">`:'<span aria-hidden="true">✦</span>'}</span>`;
  const norm=v=>String(v??"").toLowerCase().replace(/[^a-z0-9]/g,"");
  const isStars=v=>/college\s*stars|collstars|viva\s*college/i.test(String(v??""));
  const date=v=>{if(!v)return null;const d=new Date(v);return isNaN(d)?null:d};
