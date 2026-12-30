@@ -1260,6 +1260,11 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 @media(max-width:380px){#appBottomNav .nav-label{font-size:8px!important}.calendar-subnav button{font-size:12px}}
 </style>
 
+<style id="csfc-competition-campaign-upgrade">
+.home-competition-trigger{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;padding:12px 15px;border:1px solid rgba(232,190,72,.28);border-radius:17px;background:rgba(12,14,13,.68);color:#f6f1df;text-align:left;cursor:pointer;backdrop-filter:blur(16px)}
+.home-competition-trigger .club-badge{width:42px;height:42px;flex:0 0 42px;border-radius:13px}.home-competition-trigger>span:nth-child(2){display:grid;gap:3px;flex:1}.home-competition-trigger small{font-size:9px;letter-spacing:.16em;color:#d7b95e}.home-competition-trigger strong{font-size:15px}.home-competition-trigger>b{font-size:21px;color:#e9c65e}
+.csfc-competition-picker[hidden]{display:none}.csfc-competition-picker{position:fixed;inset:0;z-index:99999;display:grid;place-items:end center}.csfc-competition-picker-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}.csfc-competition-picker-sheet{position:relative;width:min(100%,680px);max-height:88dvh;overflow:auto;padding:27px 20px calc(28px + env(safe-area-inset-bottom));border:1px solid rgba(232,190,72,.28);border-radius:26px 26px 0 0;background:linear-gradient(155deg,#1a1b18,#090b0b 70%);color:#f6f1df}.csfc-picker-close{position:absolute;right:17px;top:15px;border:0;background:none;color:#eee;font-size:28px}.csfc-picker-eyebrow{color:#d7b95e;font-size:10px;letter-spacing:.18em}.csfc-competition-picker-sheet h2{margin:4px 0 22px;font-size:25px}.csfc-picker-group{margin:18px 0}.csfc-picker-group h3{margin:0 0 8px;color:#d7b95e;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.csfc-picker-group>div{display:grid;gap:7px}.csfc-picker-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.035);color:#f4f0e5;text-align:left}.csfc-picker-item.active{border-color:rgba(232,190,72,.55);background:rgba(232,190,72,.11)}.csfc-picker-item .club-badge{width:42px;height:42px;flex:0 0 42px;border-radius:12px}.csfc-picker-item>span:nth-child(2){display:grid;gap:3px;flex:1}.csfc-picker-item small{font-size:10px;color:#a9a99f}.csfc-picker-item>b{color:#e9c65e}.csfc-picker-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#292820;color:#e9c65e}.campaign-headline{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:8px 0 18px}.campaign-headline>div>span{font-size:10px;letter-spacing:.16em;color:#d7b95e}.campaign-headline h2{margin:5px 0;font-size:clamp(23px,5vw,34px);letter-spacing:-.03em}.campaign-headline p{margin:0;color:rgba(245,243,231,.62);font-size:12px;line-height:1.5}.campaign-format{padding:7px 10px;border:1px solid rgba(232,190,72,.25);border-radius:999px;color:#e7c45e;font-size:9px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.campaign-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin:12px 0 18px}.campaign-table-block,.campaign-fixture-list,.campaign-knockout,.campaign-groups{margin:18px 0}.campaign-table-block h3,.campaign-fixture-list h3,.campaign-knockout>h3,.campaign-groups>h3{margin:0 0 10px;color:#e7c45e;font-size:11px;letter-spacing:.15em}.campaign-table-scroll{overflow-x:auto;border-top:1px solid rgba(232,190,72,.25);border-bottom:1px solid rgba(232,190,72,.16)}.campaign-table-scroll table{width:100%;min-width:460px;border-collapse:collapse;font-size:11px}.campaign-table-scroll th{padding:10px 6px;color:#b8b4a6;font-size:9px;letter-spacing:.06em;text-align:center}.campaign-table-scroll th:nth-child(2),.campaign-table-scroll td:nth-child(2){text-align:left}.campaign-table-scroll td{padding:10px 6px;border-top:1px solid rgba(255,255,255,.055);text-align:center;font-variant-numeric:tabular-nums}.campaign-table-scroll tr.campaign-stars-row{background:rgba(232,190,72,.11);color:#ffe49a}.campaign-table-scroll td:last-child b{color:#f2cd66}.campaign-club{display:flex;align-items:center;gap:7px;min-width:120px}.campaign-club .club-badge{width:25px;height:25px;flex:0 0 25px;border-radius:8px}.campaign-club strong{font-size:10px}.campaign-empty{padding:18px 10px;color:rgba(245,243,231,.55);font-size:12px}.campaign-round{margin:12px 0 18px;padding-left:12px;border-left:2px solid rgba(232,190,72,.45)}.campaign-round h4{margin:0 0 8px;color:#f0d27b;font-size:12px}.campaign-fixture{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.campaign-fixture>div{display:grid;gap:5px;min-width:0}.campaign-fixture small{color:#d8b95f;font-size:9px;letter-spacing:.12em}.campaign-fixture strong{font-size:12px}.campaign-fixture strong b{padding:0 7px;color:#e9c65e}.campaign-fixture>span{color:#aaa99e;font-size:10px;white-space:nowrap}
+</style>
 <script id="home-dashboard-data">
 (async function(){
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1281,7 +1286,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  const dateText=v=>{const d=date(v);return d?d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"Date to be confirmed"};
  const get=async table=>{const {data,error}=await db.from(table).select("*").limit(300);if(error)throw error;return data||[]};
  const stat=(n,label)=>`<div class="home-overview-stat"><strong>${esc(n??"—")}</strong><span>${esc(label)}</span></div>`;
- let competitions=[],fixtures=[],standings=[],seasons=[];
+ let competitions=[],fixtures=[],standings=[],seasons=[],groupStandings=[];
  if(!db){
   selector.innerHTML='<span class="home-loading">Competition information is temporarily unavailable.</span>';
   nextBox.innerHTML='<div class="home-loading">Unable to connect to the club database.</div>';
@@ -1289,8 +1294,8 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   return;
  }
  try{
-  [competitions,fixtures,standings,seasons]=await Promise.all([
-   get("competitions"),get("fixtures"),get("league_standings"),get("club_seasons")
+  [competitions,fixtures,standings,seasons,groupStandings]=await Promise.all([
+   get("competitions"),get("fixtures"),get("league_standings"),get("club_seasons"),get("competition_group_standings").catch(e=>{console.warn("Tournament group standings unavailable:",e.message);return []})
   ]);
  }catch(e){
   console.error("Home dashboard data error:",e);
@@ -1300,25 +1305,25 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   return;
  }
  competitions=competitions.filter(c=>c.is_published!==false);
- const categories=[...new Set(competitions.map(c=>String(c.category||"Tournaments").trim()).filter(Boolean))];
- ["League","Friendlies","Tournaments","Other"].forEach(c=>{if(!categories.some(x=>norm(x)===norm(c)))categories.push(c)});
- let active=localStorage.getItem("csfc_home_competition_category")||"League";
- if(!categories.some(c=>norm(c)===norm(active)))active=categories[0]||"League";
+ const categories=["League","Friendlies","Tournaments","Other"];
  const currentSeason=seasons.find(s=>s.is_current)?.name||seasons[0]?.name||null;
- const getGroup=()=>competitions.filter(c=>norm(c.category||"Tournaments")===norm(active));
- const matchesGroup=f=>{
-  const group=getGroup();
-  const label=String(f.competition||"");
-  if(!label)return false;
-  if(group.some(c=>norm(label)===norm(c.name)||norm(label).includes(norm(c.name))||norm(c.name).includes(norm(label))))return true;
-  return norm(label)===norm(active)||norm(label).includes(norm(active));
+ let activeCompetitionId=localStorage.getItem("csfc_home_competition_id")||"";
+ let activeCompetition=competitions.find(c=>String(c.id)===String(activeCompetitionId))||competitions.find(c=>norm(c.category)==="league")||competitions[0]||null;
+ if(activeCompetition){activeCompetitionId=String(activeCompetition.id||"");localStorage.setItem("csfc_home_competition_id",activeCompetitionId)}
+ const active=()=>activeCompetition?.category||"Other";
+ const getGroup=()=>competitions.filter(c=>norm(c.category||"Other")===norm(active()));
+ const matchesCompetition=f=>{
+  if(!activeCompetition)return false;
+  if(f.competition_id&&activeCompetition.id)return String(f.competition_id)===String(activeCompetition.id);
+  return norm(f.competition||"")===norm(activeCompetition.name||"");
  };
+ const matchesGroup=f=>matchesCompetition(f);
  const statusOf=f=>String(f.status||"Upcoming").trim().toLowerCase();
  const isLive=f=>["live","in progress","1st half","2nd half","half-time","halftime","first half","second half"].includes(statusOf(f))||statusOf(f).includes("live");
  const isResult=f=>["completed","full time","ft"].includes(statusOf(f));
  const hasScore=f=>f.home_score!==null&&f.home_score!==undefined&&f.away_score!==null&&f.away_score!==undefined;
  const teamFixtures=fixtures.filter(f=>isStars(f.home_team)||isStars(f.away_team));
- const relevant=()=>teamFixtures.filter(matchesGroup);
+ const relevant=()=>teamFixtures.filter(matchesCompetition);
  // Global Match Centre opener: bind once, independently of competition selector taps.
  const openCsfcMatchDetails=()=>{
   const f=window.csfcSelectedFixture;if(!f)return;
@@ -1343,35 +1348,32 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  };
  document.getElementById('homeMatchCentre')?.addEventListener('click',e=>{e.preventDefault();openCsfcMatchDetails()});
  function renderSelector(){
-  selector.innerHTML=categories.map(c=>{
-   const comp=competitions.find(x=>norm(x.category||"Tournaments")===norm(c)&&x.category_logo)||competitions.find(x=>norm(x.category||"Tournaments")===norm(c)&&(x.logo||x.image_url));
-   const categoryLogo=comp&&(comp.category_logo||comp.logo||comp.image_url);
-   const categoryRecord=competitions.find(x=>norm(x.category||"Tournaments")===norm(c)&&String(x.category_display_name||"").trim());
-   const categoryLabel=String(categoryRecord?.category_display_name||c).trim();
-   return `<button type="button" class="home-competition-option ${norm(c)===norm(active)?"active":""}" data-home-category="${esc(c)}">${categoryLogo?logo(categoryLogo,categoryLabel):`<span class="home-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></span>`}<span>${esc(categoryLabel)}</span></button>`;
-  }).join("");
-  selector.querySelectorAll("[data-home-category]").forEach(b=>b.addEventListener("click",()=>{
-   active=b.dataset.homeCategory;
-   localStorage.setItem("csfc_home_competition_category",active);
-   renderSelector();renderNext();renderOverview();
-  }));
+  const label=activeCompetition?.name||"Select competition";
+  const badge=activeCompetition?.logo||activeCompetition?.image_url||activeCompetition?.category_logo||"";
+  selector.innerHTML=`<button type="button" class="home-competition-trigger" id="csfcCompetitionTrigger">${badge?logo(badge,label):'<span class="home-category-icon" aria-hidden="true">✦</span>'}<span><small>SELECT COMPETITION</small><strong>${esc(label)}</strong></span><b aria-hidden="true">⌄</b></button>`;
+  let modal=document.getElementById('csfcCompetitionPicker');
+  if(!modal){modal=document.createElement('div');modal.id='csfcCompetitionPicker';modal.className='csfc-competition-picker';modal.hidden=true;modal.innerHTML='<div class="csfc-competition-picker-backdrop" data-close-picker></div><section class="csfc-competition-picker-sheet" role="dialog" aria-modal="true" aria-label="Select competition"><button type="button" class="csfc-picker-close" data-close-picker aria-label="Close">×</button><p class="csfc-picker-eyebrow">THE CAMPAIGN</p><h2>Choose a competition</h2><div id="csfcCompetitionPickerList"></div></section>';document.body.appendChild(modal);modal.querySelectorAll('[data-close-picker]').forEach(x=>x.addEventListener('click',()=>modal.hidden=true));}
+  const groups=categories.map(cat=>({cat,items:competitions.filter(c=>norm(c.category||'Other')===norm(cat))})).filter(g=>g.items.length);
+  document.getElementById('csfcCompetitionPickerList').innerHTML=groups.map(g=>`<section class="csfc-picker-group"><h3>${esc(g.cat)}</h3><div>${g.items.map(c=>`<button type="button" class="csfc-picker-item ${String(c.id)===String(activeCompetitionId)?'active':''}" data-comp-id="${esc(c.id)}">${(c.logo||c.image_url)?logo(c.logo||c.image_url,c.name):'<span class="csfc-picker-symbol">✦</span>'}<span><strong>${esc(c.name)}</strong><small>${esc(c.season||'Season not specified')}</small></span><b>${String(c.id)===String(activeCompetitionId)?'✓':'›'}</b></button>`).join('')}</div></section>`).join('')||'<p class="home-loading">No published competitions are available yet.</p>';
+  selector.querySelector('#csfcCompetitionTrigger').addEventListener('click',()=>{modal.hidden=false});
+  const list=document.getElementById('csfcCompetitionPickerList');list.onclick=e=>{const b=e.target.closest('[data-comp-id]');if(!b)return;activeCompetition=competitions.find(c=>String(c.id)===String(b.dataset.compId))||null;activeCompetitionId=String(activeCompetition?.id||'');localStorage.setItem('csfc_home_competition_id',activeCompetitionId);modal.hidden=true;renderSelector();renderNext();renderOverview()};
  }
  function renderNext(){
   const upcoming=items=>items.filter(f=>!isLive(f)&&!isResult(f)).filter(f=>{
    const d=date(f.match_date);
    return !d||d>=new Date(new Date().setHours(0,0,0,0))||statusOf(f)==="upcoming";
   }).sort((a,b)=>(date(a.match_date)?.getTime()||Infinity)-(date(b.match_date)?.getTime()||Infinity));
-  const live=teamFixtures.filter(isLive);
+  const live=relevant().filter(isLive);
   const preferred=upcoming(relevant());
   // Admin-selected Match Centre fixture stays featured through Live and Full Time.
-  const featured=teamFixtures.find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true')||relevant().find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true');
-  const f=live[0]||featured||preferred[0]||upcoming(teamFixtures)[0]||relevant().filter(isResult).sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0))[0];
+  const featured=relevant().find(x=>x.match_centre_featured===true||String(x.match_centre_featured).toLowerCase()==='true');
+  const f=live[0]||featured||preferred[0]||relevant().filter(isResult).sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0))[0];
   const large=nextBox.closest('.home-next-match');
   const heading=document.getElementById('homeMatchHeading');
 
   if(!f){
-   nextBox.innerHTML=`<div class="home-loading">No upcoming ${esc(active.toLowerCase())} fixture has been announced yet.</div>`;
-   if(large)large.style.backgroundImage='none';
+   nextBox.innerHTML=`<div class="home-loading">No fixture has been published for ${esc(activeCompetition?.name||"this competition")} yet.</div>`;
+   if(large){const bg=activeCompetition?.match_background||'';large.style.setProperty('--home-match-bg',bg?`url("${String(bg).replace(/["'\\\r\n]/g,'')}")`:'none');large.classList.toggle('has-match-background',!!bg);large.style.backgroundImage='none';}
    return;
   }
 
@@ -1391,8 +1393,8 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const statusLabel=isLive(f)?`<span class="home-match-state live" id="csfcHomeLiveClock">● LIVE</span>`:isResult(f)?'<span class="home-match-state ft">FULL TIME</span>':'<span class="home-match-state upcoming">UPCOMING</span>';
   const scoreMarkup=hasScore(f)?`${esc(f.home_score)} – ${esc(f.away_score)}`:"VS";
   const teamGoalInfo=(side,teamName)=>{const rows=String(f.match_events||'').split(/[\n;]+/).map(raw=>{const x=raw.trim(),pipe=x.split('|').map(v=>v.trim()).filter(Boolean),minute=(x.match(/(?:^|\s)(\d{1,3})\s*['’′]/)||[])[1]||'',team=((x.match(/\bteam\s*[:=—-]\s*(home|away)\b/i)||[])[1]||'').toLowerCase(),assist=((x.match(/\bassist(?:ed\s+by)?\s*[:=—-]\s*([^|;,]+)/i)||[])[1]||'').trim();let scorer=((x.match(/\bscorer\s*[:=—-]\s*([^|;,]+)/i)||[])[1]||'').trim();if(!scorer)scorer=pipe.slice(1).find(v=>!/^assist(?:ed by)?\s*[:=—-]/i.test(v)&&!/^team\s*[:=—-]/i.test(v)&&!/^goal$/i.test(v))||'';if(!scorer){const m=x.match(/\bgoal\b\s+(?!scorer\b)([^|;,]+)/i);if(m)scorer=m[1].trim();}scorer=scorer.replace(/^scorer\s*[:=—-]\s*/i,'').trim();return {team,minute,assist,scorer};}).filter(g=>g.scorer&&g.team===side.toLowerCase()&&/\bgoal\b|scored/i.test(String(f.match_events||'')));if(!rows.length)return '';return '<small class="csfc-team-goal">'+rows.map(g=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg><b>'+esc(g.scorer)+'</b><em>'+ (g.minute?esc(g.minute)+"' · GOAL":'GOAL')+(g.assist?' · <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c3 0 5-1 7-4l2-4 3 2 1 4 5 2v3H3z"/></svg> Assist: '+esc(g.assist):'')+'</em></span>').join('')+'</small>';};;
-  const matchCompetition=competitions.find(c=>norm(c.name)===norm(f.competition||''))||competitions.find(c=>norm(c.category||'Tournaments')===norm(active)&&(c.category_logo||c.logo||c.image_url));
-  const matchCompetitionName=f.match_meta_competition_label||f.competition||matchCompetition?.name||active;
+  const matchCompetition=activeCompetition;
+  const matchCompetitionName=f.match_meta_competition_label||matchCompetition?.name||f.competition||'Competition';
   const matchCompetitionLogo=f.match_meta_competition_logo||matchCompetition?.logo||matchCompetition?.image_url||matchCompetition?.category_logo||'';
   const matchMetaDate=f.match_meta_date_label||dateText(f.match_date);
   const matchMetaCode=f.match_meta_code||f.venue||"Venue to be confirmed";
@@ -1404,8 +1406,9 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 
   const safeBg=v=>String(v||'').replace(/["'\\\r\n]/g,'');
   if(large){
-   large.style.setProperty('--home-match-bg',f.match_background?`url("${safeBg(f.match_background)}")`:'none');
-   large.classList.toggle('has-match-background',!!f.match_background);
+   const competitionBackground=activeCompetition?.match_background||'';const matchBackground=f.match_background||competitionBackground;
+   large.style.setProperty('--home-match-bg',matchBackground?`url("${safeBg(matchBackground)}")`:'none');
+   large.classList.toggle('has-match-background',!!matchBackground);
    large.style.backgroundImage='none';
   }
 
@@ -1419,41 +1422,34 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
    small.style.backgroundImage='none';
    small.style.backgroundColor='transparent';
   }
- }function renderOverview(){
-  const group=getGroup();
-  const comp=group[0]||null;
-  const rows=standings.filter(r=>(!currentSeason||!r.season||String(r.season)===String(currentSeason))&&
-   (!group.length||!r.competition_name||group.some(c=>norm(r.competition_name)===norm(c.name)||norm(r.competition_name).includes(norm(c.name)))));
-  const mine=rows.find(r=>isStars(r.team_name));
+ } function renderOverview(){
+  const comp=activeCompetition;
+  const title=comp?.name||'Select a competition';
+  const format=String(comp?.format|| (norm(comp?.category)==='league'?'League':norm(comp?.category)==='friendlies'?'Friendly':'Tournament')).toLowerCase();
+  const sourceRows=String(comp?.format||'').toLowerCase().includes('tournament')?groupStandings:standings;
+  const compRows=sourceRows.filter(r=>(!comp?.season||!r.season||String(r.season)===String(comp.season))&&norm(r.competition_name||'')===norm(title));
+  const rows=compRows.sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||0)-Number(a.goal_difference||0));
   const games=relevant().filter(isResult);
-  const upcoming=relevant().filter(f=>!isResult(f));
-  const played=games.length;
+  const upcomingGames=relevant().filter(f=>!isLive(f)&&!isResult(f)).sort((a,b)=>(date(a.match_date)?.getTime()||Infinity)-(date(b.match_date)?.getTime()||Infinity));
   let won=0,drawn=0,lost=0,gf=0,ga=0;
-  games.forEach(f=>{
-   const home=isStars(f.home_team);
-   const us=Number(home?f.home_score:f.away_score);
-   const them=Number(home?f.away_score:f.home_score);
-   if(!Number.isFinite(us)||!Number.isFinite(them))return;
-   gf+=us;ga+=them;
-   if(us>them)won++;else if(us===them)drawn++;else lost++;
-  });
-  const league=norm(active)==="league";
-  const friendly=norm(active)==="friendlies";
-  const title=comp?.name||active;
-  document.getElementById("homeOverviewTitle").textContent=title.toUpperCase();
-  if(league){
-   if(mine){
-    const sorted=[...rows].sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||0)-Number(a.goal_difference||0));
-    const position=mine.position||sorted.findIndex(r=>r===mine)+1;
-    overview.innerHTML=`<div class="home-overview-grid">${stat(position,"POSITION")}${stat(mine.points,"POINTS")}${stat(mine.played,"PLAYED")}${stat(mine.won,"WON")}${stat(mine.drawn,"DRAWN")}${stat(mine.lost,"LOST")}${stat(mine.goal_difference,"GOAL DIFFERENCE")}</div><div class="home-overview-note">${esc(title)}${currentSeason?" · "+esc(currentSeason):""}</div>`;
-   }else overview.innerHTML='<div class="home-loading">League standings will appear here when they are available.</div>';
-  }else if(friendly){
-   overview.innerHTML=`<div class="home-overview-grid">${stat(played,"PLAYED")}${stat(won,"WON")}${stat(drawn,"DRAWN")}${stat(lost,"LOST")}${stat(gf+":"+ga,"GOALS")}${stat(upcoming.length,"UPCOMING")}</div><div class="home-overview-note">College Stars FC friendly match record.</div>`;
+  games.forEach(f=>{const home=isStars(f.home_team),us=Number(home?f.home_score:f.away_score),them=Number(home?f.away_score:f.home_score);if(!Number.isFinite(us)||!Number.isFinite(them))return;gf+=us;ga+=them;if(us>them)won++;else if(us===them)drawn++;else lost++;});
+  const tableHtml=(list,caption)=>`<div class="campaign-table-block"><h3>${esc(caption)}</h3><div class="campaign-table-scroll"><table><thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${isStars(r.team_name)?'campaign-stars-row':''}"><td>${esc(r.position||i+1)}</td><td><span class="campaign-club">${r.team_logo?logo(r.team_logo,r.team_name):''}<strong>${esc(r.team_name)}</strong></span></td><td>${esc(r.played??0)}</td><td>${esc(r.won??0)}</td><td>${esc(r.drawn??0)}</td><td>${esc(r.lost??0)}</td><td>${esc(r.goal_difference??0)}</td><td><b>${esc(r.points??0)}</b></td></tr>`).join('')||'<tr><td colspan="8" class="campaign-empty">Standings have not been published for this competition yet.</td></tr>'}</tbody></table></div></div>`;
+  const fixtureRow=f=>`<article class="campaign-fixture"><div><small>${esc(f.competition_stage||f.competition_group||'MATCH')}</small><strong>${esc(f.home_team||'Home')} <b>${hasScore(f)?esc(f.home_score)+' – '+esc(f.away_score):'VS'}</b> ${esc(f.away_team||'Away')}</strong></div><span>${esc(isResult(f)?'FT':isLive(f)?'LIVE':dateText(f.match_date))}</span></article>`;
+  const groups=[...new Set([...relevant().map(f=>String(f.competition_group||'').trim()),...compRows.map(r=>String(r.group_name||'').trim())].filter(Boolean))];
+  let html=`<div class="campaign-headline"><div><span>${esc(comp?.season||currentSeason||'COLLEGE STARS FC')}</span><h2>${esc(title)}</h2><p>${esc(comp?.description||'Competition campaign and matchday information')}</p></div><span class="campaign-format">${esc(comp?.format||comp?.category||'Competition')}</span></div>`;
+  if(!comp){overview.innerHTML='<div class="home-loading">Select a competition to view its campaign.</div>';return;}
+  if(format.includes('league')){
+   html+=`<div class="campaign-summary">${stat(rows.length,'CLUBS')}${stat(games.length,'MATCHES PLAYED')}${stat(upcomingGames.length,'UPCOMING')}</div>`+tableHtml(rows,'LEAGUE TABLE');
+  }else if(format.includes('friendly')){
+   html+=`<div class="campaign-summary">${stat(games.length,'PLAYED')}${stat(won,'WON')}${stat(drawn,'DRAWN')}${stat(lost,'LOST')}${stat(gf+':'+ga,'GOALS')}${stat(upcomingGames.length,'UPCOMING')}</div><div class="campaign-fixture-list"><h3>RESULTS & UPCOMING FRIENDLIES</h3>${[...games.sort((a,b)=>(date(b.match_date)?.getTime()||0)-(date(a.match_date)?.getTime()||0)),...upcomingGames].map(fixtureRow).join('')||'<p class="campaign-empty">Friendly fixtures will appear here when published.</p>'}</div>`;
   }else{
-   const info=comp?.description||comp?.status||"Follow the team's tournament campaign and upcoming matches.";
-   const tableRow=mine&&rows.length?mine:null;
-   overview.innerHTML=`<div class="home-overview-grid">${stat(upcoming.length,"UPCOMING")}${stat(played,"PLAYED")}${tableRow?stat(tableRow.points,"POINTS"):""}${tableRow?stat(tableRow.position||"—","POSITION"):""}</div><div class="home-overview-note"><strong>${esc(title)}</strong>${comp?.season?" · "+esc(comp.season):""}<br>${esc(info)}</div>`;
+   if(groups.length){html+='<div class="campaign-groups"><h3>GROUP STANDINGS</h3>'+groups.map(g=>{const groupRows=compRows.filter(r=>norm(r.group_name||'')===norm(g));return tableHtml(groupRows,g)}).join('')+'</div>';}
+   else if(rows.length)html+=tableHtml(rows,'TOURNAMENT STANDINGS');
+   const stageNames=[...new Set(relevant().map(f=>String(f.competition_stage||'').trim()).filter(Boolean))];
+   if(stageNames.length){html+='<div class="campaign-knockout"><h3>TOURNAMENT FIXTURES & KNOCKOUT</h3>'+stageNames.map(stage=>`<section class="campaign-round"><h4>${esc(stage)}</h4>${relevant().filter(f=>norm(f.competition_stage)===norm(stage)).sort((a,b)=>(date(a.match_date)?.getTime()||0)-(date(b.match_date)?.getTime()||0)).map(fixtureRow).join('')}</section>`).join('')+'</div>';}
+   else if(!groups.length&&!rows.length)html+='<p class="campaign-empty">Tournament groups, standings and knockout fixtures will appear here once published by the club.</p>';
   }
+  overview.innerHTML=html;
  }
  renderSelector();renderNext();renderOverview();
 })();
