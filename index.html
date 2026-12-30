@@ -1314,8 +1314,11 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  const getGroup=()=>competitions.filter(c=>norm(c.category||"Other")===norm(active()));
  const matchesCompetition=f=>{
   if(!activeCompetition)return false;
-  if(f.competition_id&&activeCompetition.id)return String(f.competition_id)===String(activeCompetition.id);
-  return norm(f.competition||"")===norm(activeCompetition.name||"");
+  const idMatch=!!(f.competition_id&&activeCompetition.id&&String(f.competition_id)===String(activeCompetition.id));
+  const fixtureName=norm(f.competition||""),selectedName=norm(activeCompetition.name||"");
+  // Keep older fixtures visible by name even if a stale competition_id exists.
+  const nameMatch=!!(fixtureName&&selectedName&&fixtureName===selectedName);
+  return idMatch||nameMatch;
  };
  const matchesGroup=f=>matchesCompetition(f);
  const statusOf=f=>String(f.status||"Upcoming").trim().toLowerCase();
