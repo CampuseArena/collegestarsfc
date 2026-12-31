@@ -1676,7 +1676,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 <script id="csfc-requested-xtra-gallery-more-runtime">
 (function(){
  const svg={merchandise:'<svg viewBox="0 0 24 24"><path d="M6 8h12l1 13H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',tickets:'<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16v-4a2 2 0 0 1 0-4V5H4v2Z"/><path d="m12 8 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 10.3l2-.3 1-2Z"/></svg>',stars_tv:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>'};
- function enhanceCards(){document.querySelectorAll('#app-panel-xtra .xtra-card').forEach(card=>{if(card.querySelector('.xtra-category-icon'))return;const id=card.dataset.xtra||'merchandise';const badge=document.createElement('span');badge.className='xtra-category-icon';badge.innerHTML=svg[id]||svg.merchandise;card.appendChild(badge)});}
+ function enhanceCards(){document.querySelectorAll('#appContent .xtra-card').forEach(card=>{if(card.querySelector('.xtra-category-icon'))return;const id=card.dataset.xtra||'merchandise';const badge=document.createElement('span');badge.className='xtra-category-icon';badge.innerHTML=svg[id]||svg.merchandise;card.appendChild(badge)});}
  const mo=new MutationObserver(enhanceCards);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{enhanceCards();mo.observe(document.body,{childList:true,subtree:true})},{once:true});else{enhanceCards();mo.observe(document.body,{childList:true,subtree:true})}
  window.downloadClubPhoto=async function(url,filename){const name=(filename||'college-stars-photo.jpg').replace(/[\\/:*?"<>|]/g,'_');const save=blob=>{const obj=URL.createObjectURL(blob),a=document.createElement('a');a.href=obj;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),2000)};try{const response=await fetch(url,{mode:'cors',cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);save(await response.blob());return true}catch(err){try{const img=new Image();img.crossOrigin='anonymous';img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.94));if(blob){save(blob);return true}}catch(e){}try{const t=document.createElement('div');t.textContent='Downloading photo…';t.style.cssText='position:fixed;z-index:999999;bottom:28px;left:50%;transform:translateX(-50%);background:#171717;color:#f5c518;padding:12px 18px;border-radius:12px';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);window.open(url,'_blank','noopener')}catch(e){}return false}};
  function ensureLightbox(){if(document.getElementById('csfcGalleryLightbox'))return;const box=document.createElement('div');box.id='csfcGalleryLightbox';box.innerHTML='<div class="csfc-gallery-backdrop" data-gallery-close></div><section class="csfc-gallery-dialog" role="dialog" aria-modal="true"><button type="button" class="csfc-gallery-close" data-gallery-close aria-label="Close">×</button><img class="csfc-gallery-full" alt="Gallery photograph"><div class="csfc-gallery-caption"></div><button type="button" class="csfc-gallery-download">↓ Download Photo</button></section>';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target.closest('[data-gallery-close]'))box.classList.remove('open');if(e.target.closest('.csfc-gallery-download'))window.downloadClubPhoto(box.dataset.url,box.dataset.filename)});document.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('open')})}
@@ -1929,11 +1929,12 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const role=isLegend?(row.position_or_role||'Club legend'):isStaff?(row.role||'Technical team'):(row.position||'Player');
   const subtitle=isLegend?(row.era||'College Stars FC'):isStaff?(row.nationality||row.description||'College Stars FC'):(row.nationality||'College Stars FC');
   let items=[];
-  if(isLegend){if(row.honors)items.push([row.honors,'Honours']);if(row.bio)items.push([row.bio,'Legacy']);if(!items.length)items.push(['—','Career details']);}
-  else if(isStaff){items=[[row.experience||'—','Experience'],[row.qualification||'—','Qualification'],[row.description||'—','Profile']];}
+  if(isLegend){items=[[row.era||'—','Era'],[row.honors||'—','Honours'],[row.bio||'—','Legacy']];}
+  else if(isStaff){items=[[role,'Role'],[row.experience||'—','Experience'],[row.qualification||'—','Qualification']];}
   else {const st=stats.find(x=>x.player_id===row.id&&String(x.season||'')===String(selectedSeason))||{};const gk=String(st.player_type||'').toLowerCase()==='goalkeeper'||/goalkeeper|goalie|keeper|\bGK\b/i.test(String(row.position||''));items=gk?[[st.matches_played??0,'Matches'],[st.saves??0,'Saves'],[st.clean_sheets??0,'Clean sheets'],[st.goals_conceded??0,'Conceded'],[st.penalties_saved??0,'Penalties saved']]:[[st.matches_played??0,'Matches'],[st.goals??0,'Goals'],[st.assists??0,'Assists']];}
   const badge=isLegend?'<span class="csfc-legend-badge">LEGEND</span>':'';
-  return `<article class="csfc-person-card" role="button" tabindex="0" aria-expanded="false">${badge}<div class="csfc-person-photo" data-photo="${esc(photo)}">${photo?`<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div><div class="csfc-person-copy"><span class="csfc-person-role">${esc(role)}</span><h3>${esc(name)}</h3><span class="csfc-person-sub">${esc(subtitle)}</span>${statsMarkup(items)}</div></article>`;
+  const shirt=(!isStaff&&row.shirt_number!==null&&row.shirt_number!==undefined&&String(row.shirt_number).trim()!=='')?`<span class="csfc-shirt-number">${esc(row.shirt_number)}</span>`:'';
+  return `<article class="csfc-person-card" role="button" tabindex="0" aria-expanded="false">${badge}${shirt}<div class="csfc-person-photo" data-photo="${esc(photo)}">${photo?`<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div><div class="csfc-person-copy"><span class="csfc-person-role">${esc(role)}</span><h3>${esc(name)}</h3><span class="csfc-person-sub">${esc(subtitle)}</span>${statsMarkup(items)}</div></article>`;
  }
  function activate(grid){grid.querySelectorAll('.csfc-person-card').forEach(card=>{const toggle=()=>{const opening=!card.classList.contains('expanded');grid.querySelectorAll('.csfc-person-card.expanded').forEach(c=>{c.classList.remove('expanded');c.setAttribute('aria-expanded','false')});if(opening){card.classList.add('expanded');card.setAttribute('aria-expanded','true')}};card.addEventListener('click',e=>{if(e.target.closest('.csfc-person-photo')){const img=card.querySelector('img');if(img){lightbox.querySelector('img').src=img.src;lightbox.hidden=false;return}}toggle()});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})})}
  function renderTeam(){const rows=players.filter(p=>active(p)&&String(p.season||'')===String(selectedSeason));teamGrid.innerHTML=rows.length?rows.map(p=>personCard(p,'player')).join(''):empty('No players in this season','Add active player profiles in Admin to see the team here.');activate(teamGrid);panel.querySelector('#csfcSeasonLabel').textContent=selectedSeason||'Select season';}
@@ -1969,113 +1970,32 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 })();
 </script>
 
-<style id="csfc-surgical-squad-xtra-gallery-polish">
-/* Squad: preserve existing card data and click handlers; visual-only overrides. */
-#app-panel-squad .player-card,
-#app-panel-squad .staff-card,
-#app-panel-squad .legend-card{
-  position:relative!important;height:470px!important;min-height:470px!important;
-  border-radius:20px!important;overflow:hidden!important;padding:0!important;
-  margin:0!important;border:1px solid rgba(255,255,255,.12)!important;
-}
-#app-panel-squad .player-photo,
-#app-panel-squad .staff-photo,
-#app-panel-squad .legend-photo{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;
-}
-#app-panel-squad .player-photo img,
-#app-panel-squad .staff-photo img,
-#app-panel-squad .legend-photo img{
-  display:block!important;position:absolute!important;inset:0!important;
-  width:100%!important;height:100%!important;object-fit:cover!important;
-  object-position:center 20%!important;
-  transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .5s ease!important;
-}
-#app-panel-squad .player-photo:after,
-#app-panel-squad .staff-photo:after,
-#app-panel-squad .legend-photo:after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.15) 45%,rgba(8,9,10,.96) 100%)!important;
-}
-#app-panel-squad .player-card.expanded .player-photo img,
-#app-panel-squad .staff-card.expanded .staff-photo img,
-#app-panel-squad .legend-card.expanded .legend-photo img{
-  transform:scale(1.13)!important;filter:brightness(.88)!important;
-}
-#app-panel-squad .player-info{position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;padding:20px 17px 18px!important;width:100%!important;box-sizing:border-box!important}
-#app-panel-squad .player-info>small{display:block!important;color:#F5C518!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important}
-#app-panel-squad .player-info h3{color:#fff!important;font-weight:900!important;margin:6px 0 4px!important}
-#app-panel-squad .player-placeholder{color:#d0d0d0!important}
-#app-panel-squad .player-number{
-  position:absolute!important;top:16px!important;right:16px!important;left:auto!important;z-index:4!important;
-  pointer-events:none!important;padding:6px 12px!important;border-radius:12px!important;
-  background:rgba(13,13,13,.65)!important;backdrop-filter:blur(10px)!important;
-  -webkit-backdrop-filter:blur(10px)!important;border:1px solid rgba(245,197,24,.45)!important;
-  box-shadow:0 6px 18px rgba(0,0,0,.35)!important;
-  font:900 26px/1 'Roboto Condensed',sans-serif!important;color:#F5C518!important;
-  letter-spacing:-.02em!important;
-}
-#app-panel-squad .player-number:empty,
-#app-panel-squad .staff-number:empty{display:none!important}
-#app-panel-squad .player-reveal{
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;
-  max-height:0!important;opacity:0!important;overflow:hidden!important;
-  transform:translateY(12px)!important;margin-top:0!important;
-  transition:max-height .45s ease,opacity .35s ease,transform .4s ease,margin .35s ease!important;
-}
-#app-panel-squad .player-card.expanded .player-reveal,
-#app-panel-squad .staff-card.expanded .player-reveal,
-#app-panel-squad .legend-card.expanded .player-reveal{
-  max-height:180px!important;opacity:1!important;transform:translateY(0)!important;margin-top:14px!important;
-}
-#app-panel-squad .player-reveal-item{
-  min-width:0!important;padding:10px 6px!important;text-align:center!important;
-  background:rgba(255,255,255,.11)!important;backdrop-filter:blur(14px)!important;
-  -webkit-backdrop-filter:blur(14px)!important;border:1px solid rgba(245,197,24,.35)!important;
-  border-radius:12px!important;box-shadow:0 8px 20px rgba(0,0,0,.25)!important;
-}
-#app-panel-squad .player-reveal-item strong{
-  display:block!important;font:900 22px/1 'Roboto Condensed',sans-serif!important;color:#fff!important;
-}
-#app-panel-squad .player-reveal-item span{
-  display:block!important;margin-top:5px!important;font-size:8px!important;font-weight:800!important;
-  letter-spacing:.1em!important;color:#F5C518!important;text-transform:uppercase!important;
-}
-#app-panel-squad .goalkeeper-reveal{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-
-/* Stars Xtra: edge-to-edge image with the specified matte gradient blend. */
-#app-panel-xtra .xtra-card{
-  position:relative!important;display:flex!important;overflow:hidden!important;
-  min-height:175px!important;padding:0!important;border-radius:18px!important;
-  border:1px solid rgba(255,255,255,.09)!important;background:#121315!important;
-}
-#app-panel-xtra .xtra-image{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  min-height:0!important;background-size:cover!important;background-position:center 25%!important;
-  opacity:1!important;border:0!important;z-index:0!important;
-}
-#app-panel-xtra .xtra-card:after{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(10,11,13,.96) 0%,rgba(10,11,13,.82) 45%,rgba(10,11,13,.25) 100%),linear-gradient(0deg,rgba(10,11,13,.85) 0%,transparent 55%)!important;
-}
-#app-panel-xtra .xtra-card-copy{
-  position:relative!important;z-index:2!important;min-height:175px!important;
-  width:100%!important;box-sizing:border-box!important;padding:20px 18px 17px 72px!important;
-  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
-}
-#app-panel-xtra .xtra-category-icon{
-  position:absolute!important;z-index:3!important;left:16px!important;top:16px!important;
-  width:42px!important;height:42px!important;display:grid!important;place-items:center!important;
-  border-radius:12px!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
-}
-#app-panel-xtra .xtra-category-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#app-panel-xtra [data-xtra="merchandise"] .xtra-category-icon{color:#F5C518!important;background:rgba(245,197,24,.16)!important;border:1px solid rgba(245,197,24,.35)!important}
-#app-panel-xtra [data-xtra="tickets"] .xtra-category-icon{color:#2ECC71!important;background:rgba(46,204,113,.16)!important;border:1px solid rgba(46,204,113,.35)!important}
-#app-panel-xtra [data-xtra="stars_tv"] .xtra-category-icon{color:#FF453A!important;background:rgba(255,59,48,.2)!important;border:1px solid rgba(255,59,48,.45)!important}
+<style id="csfc-verified-squad-xtra-gallery-fix">
+/* Squad: full-bleed native portrait cards */
+#app-panel-squad .csfc-person-card{height:470px!important;min-height:470px!important;flex-basis:min(78vw,300px)!important;width:min(78vw,300px)!important;border-radius:20px!important;overflow:hidden!important;background:#101114!important;position:relative!important}
+#app-panel-squad .csfc-person-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:20px!important;background:#151515!important;z-index:0}
+#app-panel-squad .csfc-person-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 20%!important;transition:transform .45s ease,filter .35s ease!important}
+#app-panel-squad .csfc-person-photo:after{content:"";position:absolute;inset:30% 0 0!important;background:linear-gradient(180deg,rgba(5,6,8,0) 0%,rgba(5,6,8,.2) 34%,rgba(5,6,8,.94) 100%)!important;pointer-events:none}
+#app-panel-squad .csfc-person-copy{position:absolute!important;z-index:2!important;left:0;right:0;bottom:0;padding:24px 17px 18px!important;background:linear-gradient(0deg,rgba(4,5,7,.94),rgba(4,5,7,.58) 72%,transparent)!important}
+#app-panel-squad .csfc-person-card.expanded .csfc-person-photo img{transform:scale(1.13)!important;filter:brightness(.88)!important}
+#app-panel-squad .csfc-person-card.expanded .csfc-person-copy{background:linear-gradient(0deg,rgba(3,4,6,.98),rgba(3,4,6,.78) 82%,rgba(3,4,6,.08))!important}
+#app-panel-squad .csfc-person-reveal{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;max-height:0;}
+#app-panel-squad .csfc-person-card.expanded .csfc-person-reveal{max-height:240px!important;opacity:1!important}
+#app-panel-squad .csfc-person-stat{min-width:0!important;padding:9px 5px!important;border:1px solid rgba(245,197,24,.2)!important;border-radius:10px!important;background:rgba(255,255,255,.09)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#app-panel-squad .csfc-person-stat strong{font-size:16px!important;color:#f5c518!important;overflow-wrap:anywhere}
+#app-panel-squad .csfc-person-stat small{font-size:8px!important;color:#eee!important}
+#app-panel-squad .csfc-shirt-number{position:absolute;z-index:4;top:13px;right:13px;min-width:42px;height:42px;padding:0 9px;display:grid;place-items:center;border:1px solid rgba(245,197,24,.55);border-radius:12px;background:rgba(12,13,15,.58);color:#f5c518;font-size:20px;font-weight:950;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 7px 22px rgba(0,0,0,.25)}
+#app-panel-squad .csfc-legend-badge{top:14px!important;left:14px!important}
+/* Stars Xtra: real app wrapper and dynamically inserted category icons */
+#app-panel-xtra .xtra-card{position:relative!important;min-height:175px!important;height:175px!important;border-radius:18px!important;overflow:hidden!important;background:#121315!important;isolation:isolate!important}
+#app-panel-xtra .xtra-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;background-size:cover!important;background-position:center 25%!important;z-index:0!important}
+#app-panel-xtra .xtra-card:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,8,.94),rgba(5,6,8,.7) 58%,rgba(5,6,8,.24)),linear-gradient(0deg,rgba(5,6,8,.78),transparent 65%)}
+#app-panel-xtra .xtra-card-copy{position:relative!important;z-index:2!important;min-height:175px!important;padding:20px 16px 16px 72px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;text-align:left!important}
+#app-panel-xtra .xtra-category-icon{position:absolute!important;z-index:4!important;left:16px!important;top:16px!important;width:42px!important;height:42px!important;border-radius:12px!important;display:grid!important;place-items:center!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#app-panel-xtra .xtra-category-icon svg{width:23px!important;height:23px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app-panel-xtra [data-xtra="merchandise"] .xtra-category-icon{color:#f5c518!important;background:rgba(245,197,24,.16)!important;border:1px solid rgba(245,197,24,.4)!important}
+#app-panel-xtra [data-xtra="tickets"] .xtra-category-icon{color:#39d6b0!important;background:rgba(39,207,174,.16)!important;border:1px solid rgba(39,207,174,.4)!important}
+#app-panel-xtra [data-xtra="stars_tv"] .xtra-category-icon{color:#ff453a!important;background:rgba(255,59,48,.2)!important;border:1px solid rgba(255,59,48,.45)!important}
 #appTopbar .app-live{flex-shrink:0!important;white-space:nowrap!important;font-size:9px!important;padding:6px 10px!important}
-
-/* Gallery lightbox/download styling; existing event and download handlers remain intact. */
-#liveGalleryGrid .gallery-live-card{cursor:pointer!important}
-#csfcGalleryLightbox .csfc-gallery-full{max-width:100%!important;max-height:78vh!important;object-fit:contain!important;border-radius:14px!important}
+@media(max-width:380px){#app-panel-squad .csfc-person-card{flex-basis:82vw!important;width:82vw!important}#app-panel-squad .csfc-person-copy{padding-left:13px!important;padding-right:13px!important}}
 </style>
