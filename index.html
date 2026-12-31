@@ -1636,7 +1636,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 <script id="csfc-calendar-logo-color-placeholders">
 (function(){
  const paint=img=>{if(!img||img.dataset.csfcColorDone)return;img.dataset.csfcColorDone='1';const apply=c=>{const box=img.closest('.csfc-cal-crest,.csfc-table-crest,.csfc-detail-crest,.csfc-date-crest,.ucl-club,.league-club-cell,.csfc-more-icon');if(box&&c)box.style.setProperty('--logo-bg',c)};try{const probe=new Image();probe.crossOrigin='anonymous';probe.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=12;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(probe,0,0,12,12);const d=cx.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>100&&(d[i]+d[i+1]+d[i+2])>35){r+=d[i];g+=d[i+1];b+=d[i+2];n++}}if(n){r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);apply(`rgba(${r},${g},${b},.30)`)}}catch(_){}};probe.src=img.currentSrc||img.src}catch(_){}};
- const scan=()=>{document.querySelectorAll('#app-panel-calendar img,.csfc-match-card img,.ucl-standing-row img,.league-club-cell img').forEach(paint);document.querySelectorAll('#app-panel-calendar .csfc-match-card').forEach(card=>{const hasLogo=card.querySelector('.csfc-cal-crest img,.csfc-detail-crest img,.csfc-table-crest img');const date=card.querySelector('.csfc-match-card-top [data-match-date],.csfc-match-card-top .match-date,.csfc-match-date');if(hasLogo&&date)date.style.display='none'})};new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+ const scan=()=>{document.querySelectorAll('#app-panel-calendar img,.csfc-match-card img,.ucl-standing-row img,.league-club-cell img').forEach(paint)};new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
 
@@ -1701,7 +1701,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  const svg=(name)=>({left:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',right:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',ball:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 8 4-2 4 2 1 5-5 4-5-4zM8 8l-2 5m10-5 2 5m-7-7v-3m2 14v-2"/></svg>',trophy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8"/></svg>',empty:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 14h3m2 0h3"/></svg>'})[name]||'';
  async function init(){
   let panel;for(let i=0;i<60;i++){panel=document.getElementById('app-panel-competition');if(panel)break;await wait(150)}if(!panel)return;
-  const db=window.supabaseClient||(window.supabase&&window.supabase.createClient('https://pkvtsvxpqwyhjpbdixra.supabase.co','sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b'));if(!db)return;
+  const db=window.supabaseClient||(window.supabase&&window.supabase.createClient('https://pkvtsvxpqwyhjpbdixra.supabase.co','sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b'));if(!db){console.error('Calendar: Supabase client is unavailable.');return;}
   // Keep legacy competition widgets alive for their data contracts, but replace their presentation.
   document.querySelectorAll('#competitionSubnav,#calendarMonthView,#matches,#competitions').forEach(el=>{el.classList.add('csfc-calendar-legacy-hidden');});
   const root=document.createElement('section');root.id='csfcCalendarNative';root.innerHTML=`
@@ -1757,7 +1757,25 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   const hoverSync=e=>{const card=e.target.closest?.('[data-match-id]');if(!card)return;setMonthForDate(card.dataset.matchDate);};document.getElementById('csfcMatchRail').addEventListener('focusin',hoverSync);document.getElementById('csfcMatchRail').addEventListener('pointerover',hoverSync);
   [sheet,detail].forEach(el=>el.addEventListener('click',e=>{if(e.target.hasAttribute('data-sheet-close')||e.target.hasAttribute('data-detail-close'))el.classList.remove('open');}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.classList.remove('open');detail.classList.remove('open');}});
   
-  async function refresh(){try{const [f,c,s,l,g,t]=await Promise.all([get(['fixtures','matches']),get(['competitions']),get(['club_seasons','seasons']).catch(()=>[]),get(['league_standings','standings']).catch(()=>[]),get(['competition_group_standings']).catch(()=>[]),get(['teams']).catch(()=>[])]);fixtures=f;competitions=c.filter(x=>x.is_published!==false);seasons=s;standings=l;groupStandings=g;teams=t;const current=seasons.find(x=>x.is_current);if(!activeSeason){activeSeason=String(current?.name||current?.season||'all');document.getElementById('csfcSelectedSeason').textContent=activeSeason==='all'?'All seasons':activeSeason;}syncFromHome();if(!activeCompetition)activeCompetition=competitions.find(x=>!isTournament(x)&&/league/i.test(String(x.category||x.format||'')))||competitions.find(x=>!isTournament(x))||competitions[0]||null;if(!activeTournament)activeTournament=competitions.find(isTournament)||null;renderMonths();renderGrid();renderCarousel();renderStandings();renderTournament();}catch(err){console.warn('Calendar data unavailable:',err);document.getElementById('csfcMatchRail').innerHTML='<div class="csfc-cal-empty">'+svg('empty')+'<strong>Match information unavailable</strong><span>Check your connection and try again.</span></div>';}}
+  async function refresh(){
+   const safeGet=async(label,names)=>{try{return await get(names)}catch(err){console.warn('Calendar: '+label+' could not be loaded from '+names.join(' / '),err?.message||err);return []}};
+   const [f,c,s,l,g,t]=await Promise.all([
+    safeGet('fixtures',['fixtures','matches']),
+    safeGet('competitions',['competitions']),
+    safeGet('seasons',['club_seasons','seasons']),
+    safeGet('league standings',['league_standings','standings']),
+    safeGet('tournament standings',['competition_group_standings']),
+    safeGet('teams',['teams'])
+   ]);
+   fixtures=f;competitions=c.filter(x=>x.is_published!==false);seasons=s;standings=l;groupStandings=g;teams=t;
+   const current=seasons.find(x=>x.is_current===true)||seasons.find(x=>x.is_current);
+   if(!activeSeason){activeSeason=String(current?.name||current?.season||'all');const seasonLabel=document.getElementById('csfcSelectedSeason');if(seasonLabel)seasonLabel.textContent=activeSeason==='all'?'All seasons':activeSeason;}
+   syncFromHome();
+   if(!activeCompetition)activeCompetition=competitions.find(x=>!isTournament(x)&&/league/i.test(String(x.category||x.format||'')))||competitions.find(x=>!isTournament(x))||competitions[0]||null;
+   if(!activeTournament)activeTournament=competitions.find(isTournament)||null;
+   // Render the calendar shell even when an optional database table is unavailable.
+   renderMonths();renderGrid();renderCarousel();renderStandings();renderTournament();
+  }
   await refresh();
   window.addEventListener('storage',e=>{if(e.key==='csfc_home_competition_id'){syncFromHome();renderStandings();renderTournament();}});window.addEventListener('csfc:competition-change',e=>{const c=e.detail?.competition||competitions.find(x=>String(x.id)===String(e.detail?.competitionId));if(!c)return;if(isTournament(c)){activeTournament=c;activeCompetition=c;mainView='tournament';}else{activeCompetition=c;mainView='standings';}root.querySelectorAll('[data-main-view]').forEach(b=>{const on=b.dataset.mainView===mainView;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});root.querySelectorAll('.csfc-cal-view').forEach(v=>{if(v.dataset.view!=='all')v.hidden=v.dataset.view!==mainView;});renderStandings();renderTournament();});
   try{db.channel('csfc-calendar-live').on('postgres_changes',{event:'*',schema:'public',table:'fixtures'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_standings'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'competition_group_standings'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'competitions'},refresh).subscribe();}catch(e){console.warn('Calendar realtime subscription unavailable',e)}
