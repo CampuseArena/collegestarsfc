@@ -1720,6 +1720,57 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 #app-panel-xtra .csfc-xtra-icon-stars_tv svg{fill:currentColor!important;stroke:currentColor!important}
 </style>
 
+
+<style id="csfc-public-app-update-centre">
+#csfcUpdatePanel{margin:22px 0 8px;padding:18px 2px 20px;border-top:1px solid rgba(245,197,24,.22);color:#f5f5f5}
+#csfcUpdatePanel .csfc-update-kicker{font-size:9px;letter-spacing:.18em;font-weight:900;color:#f5c518;margin-bottom:8px}
+#csfcUpdatePanel h3{font-size:21px;margin:0 0 6px;color:#fff}
+#csfcUpdatePanel p{font-size:12px;line-height:1.55;color:#aaa;margin:5px 0 12px}
+#csfcUpdatePanel .csfc-update-version{font-size:11px;color:#ddd;margin:12px 0}
+#csfcUpdatePanel .csfc-update-notes{padding-left:18px;color:#ddd;font-size:12px;line-height:1.6}
+#csfcUpdatePanel .csfc-update-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 17px;margin-top:12px;border:0;border-radius:10px;background:#f5c518;color:#111;font-weight:900;font-size:11px;text-decoration:none}
+#csfcUpdatePanel .csfc-update-secondary{margin-left:9px;background:#222;color:#eee;border:1px solid #444;cursor:pointer}
+#csfcUpdatePanel .csfc-update-state{font-size:11px;color:#aaa;margin-top:12px;min-height:18px}
+</style>
+<script id="csfc-public-app-update-centre">
+(function(){
+ const SUPABASE_URL='https://pkvtsvxpqwyhjpbdixra.supabase.co';
+ const SUPABASE_KEY='sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b';
+ const INSTALLED_VERSION='1.0.0';
+ const INSTALLED_VERSION_CODE=1;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function installPanel(){
+  const host=document.querySelector('#app-panel-more #csfcMoreInfo')||document.querySelector('#app-panel-more');
+  if(!host||document.getElementById('csfcUpdatePanel'))return false;
+  const row=document.createElement('button');row.type='button';row.className='csfc-more-row';row.id='csfcOpenUpdates';
+  row.innerHTML='<span class="csfc-more-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></span><span class="csfc-more-row-copy"><strong>App Updates</strong><small>Check for the latest College Stars FC version</small></span><span class="csfc-more-chevron">›</span>';
+  host.appendChild(row);
+  const panel=document.createElement('section');panel.id='csfcUpdatePanel';panel.hidden=true;
+  panel.innerHTML='<div class="csfc-update-kicker">COLLEGE STARS FC · SOFTWARE</div><h3>App Updates</h3><p>Keep your College Stars FC app up to date with the latest improvements.</p><div class="csfc-update-version">Installed version: <strong>'+INSTALLED_VERSION+'</strong></div><button type="button" class="csfc-update-action csfc-update-secondary" id="csfcCheckUpdate">Check for updates</button><div class="csfc-update-state" id="csfcUpdateState">Ready to check for a published release.</div><div id="csfcUpdateResult"></div>';
+  host.appendChild(panel);
+  row.addEventListener('click',()=>{panel.hidden=!panel.hidden;if(!panel.hidden)check();});
+  document.getElementById('csfcCheckUpdate').addEventListener('click',check);
+  async function check(){
+   const state=document.getElementById('csfcUpdateState'),result=document.getElementById('csfcUpdateResult');
+   state.textContent='Checking for published updates…';result.innerHTML='';
+   try{
+    const url=SUPABASE_URL+'/rest/v1/app_releases?select=version,version_code,release_notes,apk_path,apk_size,published_at&is_published=eq.true&order=version_code.desc&limit=1';
+    const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
+    if(!response.ok)throw new Error('Update service returned '+response.status);
+    const rows=await response.json(),release=rows&&rows[0];
+    if(!release||Number(release.version_code)<=INSTALLED_VERSION_CODE){state.textContent='You’re up to date. No newer published release is available.';return;}
+    const publicUrl=SUPABASE_URL+'/storage/v1/object/public/app-releases/'+String(release.apk_path||'').split('/').map(encodeURIComponent).join('/');
+    const notes=Array.isArray(release.release_notes)?release.release_notes:(typeof release.release_notes==='string'?[release.release_notes]:[]);
+    result.innerHTML='<div class="csfc-update-version">New version available: <strong>'+esc(release.version)+'</strong></div>'+(notes.length?'<ul class="csfc-update-notes">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p>Release notes have not been provided.</p>')+'<a class="csfc-update-action" href="'+esc(publicUrl)+'" target="_blank" rel="noopener">Download update</a><p>After downloading, open the APK and follow Android’s installation instructions. Android may ask you to allow installation from this source.</p>';
+    state.textContent='A newer release is available.';
+   }catch(error){console.error('College Stars FC update check failed:',error);state.textContent='Could not check for updates. Check your internet connection and try again.';}
+  }
+  return true;
+ }
+ function start(){if(installPanel())return;const observer=new MutationObserver(()=>{if(installPanel())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),15000);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 </body>
 </html>
 
