@@ -772,7 +772,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
   <div class="home-strip-heading"><span>FOLLOW THE ACTION</span><small>SELECT COMPETITION</small></div>
   <div id="homeCompetitionSelector" class="home-competition-selector"><span class="home-loading">Loading competitions...</span></div>
  </div>
- <section class="home-next-match">
+ <section class="home-next-match" id="homeMatchCentreCard">
   <div class="home-card-heading" id="homeMatchHeading"><div><span class="home-eyebrow" id="homeMatchEyebrow">UP NEXT</span><h2 id="homeMatchHeadingTitle">THE NEXT MATCH</h2></div><span class="home-live-mark" id="homeMatchdayMark">● MATCHDAY</span></div>
   <div id="homeNextMatch"><div class="home-loading">Loading the next fixture...</div></div>
   <a class="home-match-centre" href="#matches" id="homeMatchCentre">MATCH CENTRE <span aria-hidden="true">↗</span></a>
@@ -1418,6 +1418,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  competitions=competitions.filter(c=>c.is_published!==false);
  const categories=["League","Friendlies","Tournaments","Other"];
  const currentSeason=seasons.find(s=>s.is_current)?.name||seasons[0]?.name||null;
+ window.csfcHomeSelectedSeason=currentSeason;
  let activeCompetitionId=localStorage.getItem("csfc_home_competition_id")||"";
  let activeCompetition=competitions.find(c=>String(c.id)===String(activeCompetitionId))||competitions.find(c=>norm(c.category)==="league")||competitions[0]||null;
  if(activeCompetition){activeCompetitionId=String(activeCompetition.id||"");localStorage.setItem("csfc_home_competition_id",activeCompetitionId)}
@@ -1462,6 +1463,8 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  };
  document.getElementById('homeMatchCentre')?.addEventListener('click',e=>{e.preventDefault();openCsfcMatchDetails()});
  function renderSelector(){
+  window.csfcHomeSelectedCompetition=activeCompetition;
+  window.csfcHomeSelectedSeason=currentSeason;
   const label=activeCompetition?.name||"Select competition";
   const badge=activeCompetition?.logo||activeCompetition?.image_url||activeCompetition?.category_logo||"";
   selector.innerHTML=`<button type="button" class="home-competition-trigger" id="csfcCompetitionTrigger">${badge?logo(badge,label):'<span class="home-category-icon" aria-hidden="true">✦</span>'}<span><small>SELECT COMPETITION</small><strong>${esc(label)}</strong></span><b aria-hidden="true">⌄</b></button>`;
@@ -1836,6 +1839,278 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+<style id="csfc-unified-native-polish-v130">
+:root{--csfc-gold:#f5c518;--csfc-ink:#0d0d0d}
+/* Global transparent crest treatment: no generated logo-holder tiles. */
+.home-team-badge,.home-team-badge.home-team-placeholder,.csfc-cal-crest,.csfc-date-crest,.csfc-table-crest,.csfc-detail-crest,.csfc-date-crest,.csfc-table-team .csfc-table-crest{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.home-team-badge{width:58px!important;height:58px!important;display:grid!important;place-items:center!important}
+.home-team-badge img,.csfc-cal-crest img,.csfc-date-crest img,.csfc-table-crest img,.csfc-detail-crest img{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;object-fit:contain!important}
+.home-team-placeholder{display:none!important}
+/* Bottom navigation crest replaces the Home house icon. */
+#appBottomNav .nav-ico .csfc-home-nav-crest{display:block;width:24px;height:24px;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:.72}
+#appBottomNav button.active .nav-ico .csfc-home-nav-crest{opacity:1;filter:drop-shadow(0 0 6px rgba(245,197,24,.7))}
+/* Home: selector first, independent floating match centre, clean preview. */
+#appContent #app-panel-home{padding:0 0 26px!important;background:#0d0d0d!important}
+#app-panel-home #homeDashboard{padding:8px 0 24px!important;background:#0d0d0d!important}
+#app-panel-home .home-competition-strip{margin:4px 16px 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#app-panel-home .home-strip-heading{display:none!important}
+#app-panel-home .home-competition-trigger{width:100%!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 14px!important;border:1px solid rgba(245,197,24,.32)!important;border-radius:999px!important;background:linear-gradient(145deg,rgba(31,29,22,.96),rgba(17,17,17,.98))!important;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.4)!important}
+#app-panel-home .home-competition-trigger>span{flex:1;text-align:left;min-width:0}
+#app-panel-home .home-competition-trigger>span small{display:none!important}
+#app-panel-home .home-competition-trigger>span strong{font-size:12px!important;letter-spacing:.035em!important}
+#app-panel-home .home-competition-trigger>b{font-size:17px;color:#f5c518}
+.csfc-picker-eyebrow{display:none!important}
+#csfcCompetitionPickerList{max-height:112px!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+.csfc-picker-group h3{display:none!important}
+.csfc-picker-group>div{display:grid;gap:5px}
+.csfc-picker-item{min-height:48px!important}
+#app-panel-home .home-next-match#homeMatchCentreCard{position:relative!important;isolation:isolate!important;overflow:hidden!important;margin:12px 16px 16px!important;padding:14px!important;border-radius:22px!important;border:1px solid rgba(245,197,24,.35)!important;background-color:#101114!important;background-image:linear-gradient(180deg,rgba(10,11,13,.68) 0%,rgba(10,11,13,.42) 40%,rgba(10,11,13,.96) 100%),var(--home-match-bg,none)!important;background-position:center!important;background-size:cover!important;box-shadow:0 22px 55px rgba(0,0,0,.88),0 8px 24px rgba(245,197,24,.08)!important;min-height:250px}
+#homeMatchCentreCard:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,11,13,.68) 0%,rgba(10,11,13,.42) 40%,rgba(10,11,13,.96) 100%);pointer-events:none}
+#homeMatchCentreCard .home-card-heading{display:none!important}
+#homeMatchCentreCard .home-match-card{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:8px!important;padding:42px 0 5px!important;text-align:center!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#homeMatchCentreCard .csfc-home-match-topline{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:2}
+.csfc-home-live-pill,.csfc-home-competition-pill{display:inline-flex;align-items:center;gap:6px;max-width:62%;min-height:27px;padding:6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(10,10,10,.58);backdrop-filter:blur(12px);font-size:8px;font-weight:900;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csfc-home-live-pill{color:#fff}.csfc-home-live-pill.live{color:#ff5b5b;border-color:rgba(255,70,70,.4)}.csfc-home-live-pill.live:before{content:"";width:6px;height:6px;border-radius:50%;background:#ff4545;box-shadow:0 0 0 0 rgba(255,70,70,.6);animation:csfcLivePulse 1.4s infinite}
+.csfc-home-competition-pill{color:#f5d66a;margin-left:auto}.csfc-home-competition-pill img{width:15px;height:15px;object-fit:contain;background:transparent!important;border:0!important}
+@keyframes csfcLivePulse{70%{box-shadow:0 0 0 6px rgba(255,70,70,0)}100%{box-shadow:0 0 0 0 rgba(255,70,70,0)}}
+#homeMatchCentreCard .home-match-team{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;color:#fff!important;font-size:11px!important;font-weight:900!important;line-height:1.2!important}
+#homeMatchCentreCard .home-match-team img{width:56px!important;height:56px!important;margin:0 auto 7px!important;object-fit:contain!important;background:transparent!important}
+#homeMatchCentreCard .home-match-team .csfc-team-goal{align-items:center!important;text-align:center!important;font-size:10px!important;margin-top:6px!important}
+#homeMatchCentreCard .home-match-team .csfc-team-goal span{align-items:center!important}
+#homeMatchCentreCard .home-match-centre-score{min-width:76px;display:flex;flex-direction:column;align-items:center;gap:7px}
+#homeMatchCentreCard .home-match-vs{font-size:34px!important;line-height:1!important;font-weight:950!important;color:#fff!important;white-space:nowrap}
+#homeMatchCentreCard .home-match-state{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:22px!important;padding:5px 8px!important;border-radius:999px!important;background:rgba(245,197,24,.14)!important;border:1px solid rgba(245,197,24,.35)!important;color:#f5d66a!important;font-size:8px!important;font-weight:950!important;letter-spacing:.08em!important;white-space:nowrap}
+#homeMatchCentreCard .home-match-meta{display:none!important}
+#homeMatchCentreCard #homeMatchCentre{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:44px!important;margin:14px 0 0!important;padding:0 14px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#f5c518 0%,#d9a40b 100%)!important;color:#0d0d0d!important;font-size:10px!important;font-weight:950!important;letter-spacing:.08em!important;box-shadow:0 8px 20px rgba(245,197,24,.2)!important}
+#homeMatchCentreCard #homeMatchCentre span{display:none!important}
+#app-panel-home .home-competition-overview{margin:0 16px 20px!important;padding:14px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:18px!important;background:#141416!important;box-shadow:0 14px 36px rgba(0,0,0,.65)!important}
+#app-panel-home .home-competition-overview .home-card-heading,#app-panel-home .home-competition-overview .campaign-headline{display:none!important}
+#app-panel-home .home-competition-overview .campaign-summary{display:none!important}
+#app-panel-home .home-competition-overview .csfc-home-preview-title{display:block!important;margin:0 0 12px!important;color:#fff!important;font-size:17px!important;font-weight:900!important}
+#app-panel-home .home-competition-overview .campaign-table-block{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#app-panel-home .home-competition-overview .campaign-table-block h3{display:none!important}
+#app-panel-home .home-competition-overview .campaign-table-scroll{overflow-x:auto!important}
+#app-panel-home .home-competition-overview .campaign-table-block table{min-width:100%!important}
+#app-panel-home .home-competition-overview .campaign-club img{background:transparent!important;border:0!important;box-shadow:none!important}
+#app-panel-home .home-competition-overview .campaign-fixture-list>h3{display:none!important}
+/* Calendar independent floating surfaces. */
+#appContent #app-panel-competition{padding:0 0 28px!important;margin:0!important;background:#0d0d0d!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#csfcCalendarNative{padding:5px 0 28px!important;background:#0d0d0d!important}
+#csfcCalendarNative .csfc-cal-view[data-view="calendar"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#csfcCalendarNative .csfc-month-rail{margin:0 16px 8px!important}
+#csfcCalendarNative .csfc-calendar-grid-wrap{margin:10px 16px 18px!important;padding:13px 9px 15px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:20px!important;background:#161618!important;box-shadow:0 18px 45px rgba(0,0,0,.82)!important}
+#csfcCalendarNative .csfc-date-cell.has-match .csfc-date-number{display:none!important}
+#csfcCalendarNative .csfc-date-crest{width:31px!important;height:31px!important;flex:0 0 31px!important;border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#csfcCalendarNative .csfc-date-crest img{filter:none!important}
+#csfcCalendarNative .csfc-date-cell.selected .csfc-date-crest img{filter:drop-shadow(0 0 8px rgba(245,197,24,.95))!important;transform:scale(1.08)!important}
+#csfcCalendarNative .csfc-date-cell.selected{background:transparent!important;border-color:transparent!important}
+#csfcCalendarNative .csfc-cal-section-head{margin:0 16px 11px!important;align-items:center!important}
+#csfcCalendarNative .csfc-cal-section-head small{display:none!important}
+#csfcCalendarNative .csfc-cal-section-head h3{font-size:18px!important;margin:0!important;color:#fff!important}
+#csfcCalendarNative .csfc-cal-section-head h3:after{content:none!important}
+#csfcCalendarNative .csfc-match-rail{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;overflow:visible!important;padding:0 16px 12px!important;scroll-snap-type:none!important}
+#csfcCalendarNative .csfc-match-card{width:100%!important;max-width:520px!important;flex:0 0 auto!important;margin:0!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:20px!important;background:#161618!important;box-shadow:0 18px 45px rgba(0,0,0,.82)!important;padding:15px!important}
+#csfcCalendarNative .csfc-match-teams>div img,#csfcCalendarNative .csfc-match-teams .csfc-cal-crest{background:transparent!important;border:0!important;box-shadow:none!important}
+#csfcCalendarNative .csfc-view-all{display:flex!important;align-items:center!important;justify-content:center!important;width:calc(100% - 32px)!important;max-width:520px!important;height:44px!important;margin:6px auto 0!important;border-radius:999px!important;background:linear-gradient(135deg,#f5c518,#d9a40b)!important;color:#111!important;font-weight:950!important;letter-spacing:.08em!important}
+/* Standings edge-to-edge, sticky # and Team columns. */
+#csfcCalendarNative .csfc-cal-view[data-view="standings"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#csfcCalendarNative .csfc-standings-title{display:none!important}
+#csfcCalendarNative #csfcCompetitionSelect{margin:0 16px 12px!important}
+#csfcCalendarNative .csfc-table-scroll{width:100%!important;overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;border:0!important;border-radius:0!important;background:#0d0d0d!important}
+#csfcCalendarNative .csfc-native-table{width:max-content!important;min-width:100%!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important}
+#csfcCalendarNative .csfc-native-table th,#csfcCalendarNative .csfc-native-table td{height:44px!important;min-width:46px!important;padding:8px 9px!important;text-align:center!important;white-space:nowrap!important;background:#0d0d0d!important;border-bottom:1px solid rgba(255,255,255,.07)!important;font-size:10px!important}
+#csfcCalendarNative .csfc-native-table th{position:sticky;top:0;z-index:3;color:#aaa!important;font-size:9px!important;letter-spacing:.08em!important}
+#csfcCalendarNative .csfc-native-table th:nth-child(1),#csfcCalendarNative .csfc-native-table td:nth-child(1){position:sticky;left:0;z-index:5;width:38px!important;min-width:38px!important;max-width:38px!important;background:#0d0d0d!important}
+#csfcCalendarNative .csfc-native-table th:nth-child(2),#csfcCalendarNative .csfc-native-table td:nth-child(2){position:sticky;left:38px;z-index:4;width:165px!important;min-width:155px!important;max-width:175px!important;text-align:left!important;background:#0d0d0d!important;border-right:1px solid rgba(255,255,255,.08)!important}
+#csfcCalendarNative .csfc-native-table th:nth-child(n+3),#csfcCalendarNative .csfc-native-table td:nth-child(n+3){min-width:44px!important}
+#csfcCalendarNative .csfc-native-table th:last-child,#csfcCalendarNative .csfc-native-table td:last-child{font-weight:950!important;color:#f5d66a!important}
+#csfcCalendarNative .csfc-table-team{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+#csfcCalendarNative .csfc-table-crest{width:25px!important;height:25px!important;min-width:25px!important;flex:0 0 25px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#csfcCalendarNative .csfc-table-crest img{width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important;padding:0!important}
+#csfcCalendarNative .csfc-native-table tr.csfc-stars-row td{background:#1d190d!important;color:#fff!important}
+#csfcCalendarNative .csfc-native-table tr.csfc-stars-row td:first-child{border-left:3px solid #f5c518!important}
+#csfcCalendarNative .csfc-native-table tr.csfc-stars-row td:nth-child(1),#csfcCalendarNative .csfc-native-table tr.csfc-stars-row td:nth-child(2){background:#1d190d!important}
+/* Tournament controls and edge-to-edge group/knockout content. */
+#csfcCalendarNative .csfc-cal-view[data-view="tournament"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#csfcCalendarNative #csfcTournamentSelect{margin:0 16px 12px!important}
+.csfc-tournament-modebar{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:0 16px 12px;border-radius:999px;background:#191919;border:1px solid rgba(255,255,255,.08)}
+.csfc-tournament-modebar button,.csfc-tournament-round-filters button{min-height:39px;border:0;border-radius:999px;background:transparent;color:#aaa;font-size:11px;font-weight:900;padding:8px 12px}
+.csfc-tournament-modebar button.active,.csfc-tournament-round-filters button.active{background:#f5c518;color:#111}
+.csfc-tournament-round-filters{display:flex;gap:7px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.csfc-tournament-round-filters[hidden]{display:none!important}
+.csfc-tournament-round-filters button{flex:0 0 auto;min-height:34px;border:1px solid rgba(245,197,24,.22);background:#191919;color:#d7d7d7}
+#csfcTournamentGroups,#csfcTournamentMatches{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.csfc-tournament-group{margin:0 0 18px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+.csfc-tournament-group h4,.csfc-knockout-round>h3,.csfc-tournament-subheading{margin:0 16px 9px!important;color:#f5c518!important;font-size:11px!important;font-weight:950!important;letter-spacing:.15em!important;text-transform:uppercase!important}
+.csfc-tournament-table-wrap{width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important}
+.csfc-tournament-table{width:max-content!important;min-width:100%!important;border-collapse:separate!important;border-spacing:0!important}
+.csfc-tournament-table th,.csfc-tournament-table td{height:43px!important;min-width:44px!important;padding:8px 9px!important;text-align:center!important;white-space:nowrap!important;background:#0d0d0d!important;border-bottom:1px solid rgba(255,255,255,.07)!important;font-size:10px!important}
+.csfc-tournament-table th{position:sticky;top:0;z-index:3;color:#999!important;font-size:9px!important}
+.csfc-tournament-table th:first-child,.csfc-tournament-table td:first-child{position:sticky;left:0;z-index:5;width:38px!important;min-width:38px!important;background:#0d0d0d!important}
+.csfc-tournament-table th:nth-child(2),.csfc-tournament-table td:nth-child(2){position:sticky;left:38px;z-index:4;min-width:155px!important;max-width:175px!important;text-align:left!important;background:#0d0d0d!important;border-right:1px solid rgba(255,255,255,.08)!important}
+.csfc-tournament-table tr.csfc-stars-row td{background:#1d190d!important}
+.csfc-tournament-table tr.csfc-stars-row td:first-child{border-left:3px solid #f5c518!important}
+.csfc-tournament-table tr.csfc-qualified td:first-child{border-left:3px solid #16b978!important}
+.csfc-tournament-table tr.csfc-qualified td:nth-child(1),.csfc-tournament-table tr.csfc-qualified td:nth-child(2){background:#101c17!important}
+.csfc-tournament-table .csfc-table-team{display:flex;align-items:center;gap:7px}
+.csfc-tournament-table .csfc-table-crest{width:24px;height:24px;flex:0 0 24px;background:transparent!important;border:0!important;box-shadow:none!important}
+.csfc-final-spotlight{margin:0 16px 17px;padding:15px;border:1px solid rgba(245,197,24,.48);border-radius:19px;background:linear-gradient(145deg,#282112,#121212 75%);box-shadow:0 15px 38px rgba(0,0,0,.65)}
+.csfc-final-spotlight>small{color:#f5c518;font-size:9px;font-weight:950;letter-spacing:.16em}
+.csfc-final-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:14px 0 9px;text-align:center}
+.csfc-final-teams>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.csfc-final-teams>strong{font-size:24px;white-space:nowrap}
+.csfc-final-spotlight p{margin:0;text-align:center;color:#aaa;font-size:10px}
+.csfc-knockout-round{margin:0 0 18px}
+.csfc-tournament-matches{display:grid;gap:10px;padding:0 16px}
+.csfc-tournament-matches .csfc-match-card{width:100%!important;max-width:none!important;flex:auto!important}
+.csfc-penalty-notes{display:block;margin-top:8px;padding-top:7px;border-top:1px solid rgba(245,197,24,.18);color:#f5d66a;font-size:10px;font-weight:800;text-align:center}
+/* My Stars Account overlay. */
+#csfcHeaderAccountBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:1px solid rgba(245,197,24,.32);border-radius:999px;background:rgba(255,255,255,.055);color:#f5d66a;font-size:10px;font-weight:950;letter-spacing:.04em;white-space:nowrap}
+#csfcHeaderAccountBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+#appTopbar{gap:9px!important}#appTopbar .app-brand{flex:1!important}#appTopbar .app-live{display:none!important}
+#csfcAccountOverlay{position:fixed;inset:0;z-index:120000;background:#0d0d0f;color:#fff;display:none;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));}
+#csfcAccountOverlay.open{display:block}
+.csfc-account-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.csfc-account-head strong{font-size:13px;letter-spacing:.12em;color:#f5c518}
+.csfc-account-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:#191919;color:#fff;font-size:22px}
+.csfc-account-hero{padding:22px 5px 18px;text-align:center}
+.csfc-account-hero .csfc-account-mark{width:62px;height:62px;margin:0 auto 15px;display:grid;place-items:center;border:1px solid rgba(245,197,24,.35);border-radius:50%;color:#f5c518;background:linear-gradient(145deg,#282112,#151515)}
+.csfc-account-mark svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+.csfc-account-hero h1{margin:0 0 8px;font-size:30px;font-weight:950;letter-spacing:-.04em}
+.csfc-account-hero p{margin:0 auto;max-width:330px;color:#aaa;font-size:12px;line-height:1.6}
+.csfc-account-perks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 20px}
+.csfc-account-perk{min-height:95px;padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:15px;background:#171719}
+.csfc-account-perk b{display:block;color:#f5c518;font-size:11px;margin-bottom:6px}
+.csfc-account-perk span{display:block;color:#aaa;font-size:10px;line-height:1.45}
+.csfc-account-actions{display:grid;gap:9px;margin-top:18px}
+.csfc-account-primary,.csfc-account-secondary{min-height:46px;border-radius:999px;font-size:11px;font-weight:950;letter-spacing:.07em}
+.csfc-account-primary{border:0;background:linear-gradient(135deg,#f5c518,#d9a40b);color:#111}
+.csfc-account-secondary{border:1px solid rgba(245,197,24,.32);background:#171719;color:#f5d66a}
+.csfc-account-form{display:grid;gap:11px;margin-top:16px}
+.csfc-account-form label{display:grid;gap:6px;color:#aaa;font-size:10px;font-weight:800;letter-spacing:.05em}
+.csfc-account-form input{width:100%;min-height:45px;padding:11px 13px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#171719;color:#fff;font:inherit;font-size:13px;outline:none}
+.csfc-account-form input:focus{border-color:rgba(245,197,24,.6)}
+.csfc-account-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aaa;font-size:10px}
+.csfc-account-link{border:0;background:transparent;color:#f5d66a;font-size:10px;font-weight:850}
+.csfc-account-profile-card{padding:17px;border:1px solid rgba(245,197,24,.28);border-radius:18px;background:linear-gradient(145deg,#282112,#141414 72%);margin:15px 0}
+.csfc-account-profile-card small{color:#f5c518;font-size:9px;font-weight:950;letter-spacing:.14em}
+.csfc-account-profile-card h2{margin:8px 0 4px;font-size:24px}
+.csfc-account-profile-card p{margin:0;color:#aaa;font-size:11px}
+.csfc-account-toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120100;max-width:calc(100% - 36px);padding:11px 15px;border:1px solid rgba(245,197,24,.28);border-radius:999px;background:#1a1915;color:#f6df91;font-size:11px;text-align:center;box-shadow:0 10px 30px #000;display:none}
+.csfc-account-toast.show{display:block}
+#app-panel-more .csfc-more-group:first-child{margin-top:4px}
+@media(max-width:380px){#appTopbar img{width:36px!important;height:36px!important}#csfcHeaderAccountBtn{padding:6px 8px;font-size:9px}.csfc-home-competition-pill{max-width:56%}}
+</style>
+
+<script id="csfc-unified-native-polish-v130">
+(()=>{
+ if(window.__csfcUnifiedPolishInstalled)return;window.__csfcUnifiedPolishInstalled=true;
+ const wait=fn=>{let n=0;const t=setInterval(()=>{if(document.getElementById('appBottomNav')&&document.getElementById('app-panel-home')&&document.getElementById('csfcCalendarNative')){clearInterval(t);fn();}else if(++n>160)clearInterval(t);},100);};
+ wait(()=>{
+  const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const homeNav=$('#appBottomNav button:first-child .nav-ico'),crestSrc=$('#appTopbar img')?.src||$('.crest-logo img')?.src||'';
+  if(homeNav){homeNav.innerHTML='<img class="csfc-home-nav-crest" alt="College Stars FC" src="'+esc(crestSrc)+'">';}
+  const homePanel=$('#app-panel-home'),dashboard=$('#homeDashboard'),selector=$('#homeCompetitionSelector'),matchCard=$('#homeMatchCentreCard');
+  if(matchCard)matchCard.id='homeMatchCentreCard';
+  if(selector){const strip=selector.closest('.home-competition-strip');if(strip&&dashboard)dashboard.insertBefore(strip,dashboard.firstChild);}
+  const decorateHome=()=>{
+   const trigger=$('#csfcCompetitionTrigger',homePanel);if(trigger){const title=$('strong',trigger),season=window.csfcHomeSelectedCompetition?.season||window.csfcHomeSelectedSeason||'2027A';if(title){const base=window.csfcHomeSelectedCompetition?.name||title.textContent||'Select competition';title.textContent=base+' • SEASON '+season;}}
+   const next=$('#homeNextMatch',homePanel),card=$('.home-match-card',next);if(!card)return;
+   let top=$('.csfc-home-match-topline',card);if(!top){top=document.createElement('div');top.className='csfc-home-match-topline';card.prepend(top);}
+   const f=window.csfcSelectedFixture||{};const st=String(f.status||'Upcoming').toLowerCase(),live=st.includes('live')||st.includes('half')||st.includes('progress'),ft=['completed','full time','ft'].includes(st);
+   const state=live?'● LIVE NOW':ft?'FULL TIME':'UPCOMING';
+   const compText=$('.home-match-competition strong',next)?.textContent||f.competition||'COLLEGE STARS FC';
+   const compImg=$('.home-match-competition img',next)?.src||'';
+   top.innerHTML='<span class="csfc-home-live-pill '+(live?'live':'')+'">'+esc(state)+'</span><span class="csfc-home-competition-pill">'+(compImg?'<img src="'+esc(compImg)+'" alt="">':'')+'<span>GSQ • '+esc(compText)+'</span></span>';
+   $$('.csfc-team-goal',card).forEach(el=>el.style.display=(live||ft)?'flex':'none');
+   const status=$('.home-match-state',card);if(status){status.textContent=live?(String(f.match_timer_period||'LIVE').toUpperCase()):ft?'FULL TIME':'UPCOMING';}
+   const link=$('#homeMatchCentre',matchCard);if(link){link.textContent='OPEN MATCH CENTRE →';link.href='#match-details';}
+   const ov=$('#homeCompetitionOverview',homePanel);if(ov){const head=$('.csfc-home-preview-title',ov)||document.createElement('h3');head.className='csfc-home-preview-title';const type=String($('.campaign-format',ov)?.textContent||'').toLowerCase();head.textContent=(type.includes('tournament')||type.includes('cup')?'Tournament':'Standings');if(!head.parentNode)ov.prepend(head);}
+  };
+  if(selector){new MutationObserver(decorateHome).observe(selector,{childList:true,subtree:true,characterData:true});}
+  const next=$('#homeNextMatch');if(next)new MutationObserver(decorateHome).observe(next,{childList:true,subtree:true});
+  const overview=$('#homeCompetitionOverview');if(overview)new MutationObserver(decorateHome).observe(overview,{childList:true,subtree:true});
+  decorateHome();
+
+  /* The native calendar controller exposes the existing renderer for safe UI state changes. */
+  const cal=$('#csfcCalendarNative');if(cal){
+   cal.addEventListener('click',e=>{const mode=e.target.closest('[data-tournament-mode]');if(mode){window.csfcTournamentMode=mode.dataset.tournamentMode;window.csfcTournamentRound='all';window.csfcRenderTournament?.();return;}const round=e.target.closest('[data-knockout-round]');if(round){window.csfcTournamentRound=round.dataset.knockoutRound;window.csfcRenderTournament?.();return;}},true);
+  }
+
+  /* Optional supporter account: no login gate; all public tabs remain available. */
+  const SUPABASE_URL='https://pkvtsvxpqwyhjpbdixra.supabase.co',SUPABASE_KEY='sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b';
+  let rememberSession=true;
+  const storage={getItem:k=>localStorage.getItem(k)||sessionStorage.getItem(k),setItem:(k,v)=>{(rememberSession?sessionStorage:localStorage).removeItem(k);(rememberSession?localStorage:sessionStorage).setItem(k,v);},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);}};
+  const auth=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let currentUser=null,currentProfile=null,accountMode='welcome';
+  const overlay=document.createElement('section');overlay.id='csfcAccountOverlay';overlay.setAttribute('aria-label','mySTARS supporter account');
+  overlay.innerHTML='<div class="csfc-account-head"><strong>mySTARS · COLLEGE STARS FC</strong><button type="button" class="csfc-account-close" aria-label="Close">×</button></div><div id="csfcAccountScreen"></div>';
+  document.body.appendChild(overlay);
+  const toast=document.createElement('div');toast.className='csfc-account-toast';toast.id='csfcAccountToast';document.body.appendChild(toast);
+  const toastMsg=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(toastMsg.timer);toastMsg.timer=setTimeout(()=>toast.classList.remove('show'),3200);};
+  const screen=$('#csfcAccountScreen',overlay);
+  const show=(mode)=>{accountMode=mode;render();overlay.classList.add('open');};
+  const close=()=>overlay.classList.remove('open');
+  const accountIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg>';
+  const updateHeader=()=>{let b=$('#csfcHeaderAccountBtn');if(!b){b=document.createElement('button');b.type='button';b.id='csfcHeaderAccountBtn';$('#appTopbar')?.appendChild(b);b.addEventListener('click',()=>show(currentUser?'profile':'welcome'));}b.innerHTML=accountIcon+'<span>'+(currentUser?'@'+esc(currentProfile?.username||currentUser.email?.split('@')[0]||'supporter'):'mySTARS')+'</span>';};
+  const perk=(a,b)=>'<button type="button" class="csfc-account-perk" data-account-action="perk"><b>'+a+'</b><span>'+b+'</span></button>';
+  const render=()=>{
+   if(accountMode==='welcome'){
+    screen.innerHTML='<div class="csfc-account-hero"><div class="csfc-account-mark">'+accountIcon+'</div><h1>Welcome to mySTARS</h1><p>Your optional supporter space. Join the College Stars family and enjoy a closer connection to the club.</p></div><div class="csfc-account-perks">'+perk('YOUR PROFILE','A personal supporter profile and digital jersey.')+perk('STARS TV','Keep your club content close.')+perk('PARTICIPATE & WIN','Take part in supporter activities.')+perk('MEMBER PERKS & PRIORITY','Access future member benefits.')+'</div><p style="color:#888;text-align:center;font-size:10px">You can continue using the app as a guest. Registration is completely optional.</p><div class="csfc-account-actions"><button class="csfc-account-primary" data-account-action="register">REGISTER NOW</button><button class="csfc-account-secondary" data-account-action="login">LOG IN</button></div>';
+   }else if(accountMode==='login'||accountMode==='register'||accountMode==='recovery'){
+    const register=accountMode==='register',recovery=accountMode==='recovery';
+    screen.innerHTML='<div class="csfc-account-hero"><h1>'+(recovery?'Reset password':register?'Create your account':'Welcome back')+'</h1><p>'+(recovery?'We will send a secure password reset link to your email.':register?'Create your free mySTARS supporter account.':'Sign in with your username or email address.')+'</p></div><form class="csfc-account-form" id="csfcAccountForm">'+(register?'<label>USERNAME<input name="username" required minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"></label>':'')+(recovery?'<label>EMAIL ADDRESS<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>':'<label>'+(register?'EMAIL ADDRESS':'USERNAME OR EMAIL')+'<input name="identity" '+(register?'type="email"':'')+' required autocomplete="'+(register?'email':'username')+'" placeholder="'+(register?'you@example.com':'Username or email')+'"></label><label>PASSWORD<input name="password" id="csfcAccountPassword" type="password" required minlength="8" autocomplete="'+(register?'new-password':'current-password')+'" placeholder="At least 8 characters"></label><label class="csfc-account-inline"><span><input type="checkbox" name="showPassword" style="width:auto;min-height:0"> Show password</span><span><input type="checkbox" name="remember" checked style="width:auto;min-height:0"> Keep me signed in</span>'+(register?'':'<button type="button" class="csfc-account-link" data-account-action="recovery">Forgot password?</button>')+'</label>')+'<div class="csfc-account-actions"><button class="csfc-account-primary" type="submit">'+(recovery?'SEND RESET LINK':register?'CREATE ACCOUNT':'LOG IN')+'</button><button class="csfc-account-secondary" type="button" data-account-action="welcome">BACK</button></div></form>';
+   }else if(accountMode==='profile'){
+    screen.innerHTML='<div class="csfc-account-hero"><h1>Your mySTARS profile</h1><p>Supporter details and your digital jersey.</p></div><div class="csfc-account-profile-card"><small>COLLEGE STARS FC · SUPPORTER</small><h2>@'+esc(currentProfile?.username||'supporter')+'</h2><p>Member ID · '+esc((currentUser?.id||'').slice(0,8).toUpperCase())+'</p></div><form class="csfc-account-form" id="csfcJerseyForm"><label>JERSEY NAME<input name="jersey_name" maxlength="24" value="'+esc(currentProfile?.jersey_name||'')+'" placeholder="Name on your shirt"></label><label>JERSEY NUMBER<input name="jersey_number" type="number" min="0" max="99" value="'+esc(currentProfile?.jersey_number??10)+'"></label><button class="csfc-account-primary" type="submit">SAVE PROFILE</button></form><div class="csfc-account-actions"><button class="csfc-account-secondary" data-account-action="signout">SIGN OUT</button><button class="csfc-account-link" data-account-action="delete" style="color:#ff8585">DELETE MY ACCOUNT</button></div>';
+   }
+  };
+  const loadProfile=async user=>{currentUser=user;const {data,error}=await auth.from('fan_profiles').select('*').eq('id',user.id).maybeSingle();if(error)console.warn('mySTARS profile read:',error.message);currentProfile=data||{username:user.user_metadata?.username||user.email?.split('@')[0],email:user.email,jersey_number:10};updateHeader();};
+  const edgeUsernameLogin=async(username,password)=>{
+   const {data,error}=await auth.functions.invoke('fan-username-login',{body:{username,password}});
+   if(error||!data?.access_token||!data?.refresh_token)throw new Error('Username sign-in is unavailable right now. Please use your email address or try again later.');
+   const {data:sessionData,error:setError}=await auth.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(setError)throw setError;return sessionData.user;
+  };
+  overlay.addEventListener('click',async e=>{
+   if(e.target.closest('.csfc-account-close')){close();return;}
+   const action=e.target.closest('[data-account-action]')?.dataset.accountAction;
+   if(action==='perk'){toastMsg('Register or log in to explore supporter benefits.');return;}if(action==='welcome'){show('welcome');return;}if(action==='login'){show('login');return;}if(action==='register'){show('register');return;}if(action==='recovery'){show('recovery');return;}
+   if(action==='signout'){await auth.auth.signOut();currentUser=null;currentProfile=null;updateHeader();show('welcome');toastMsg('You have signed out.');return;}
+   if(action==='delete'){if(!confirm('Permanently delete your mySTARS supporter account? This cannot be undone.'))return;const {error}=await auth.rpc('delete_own_fan_account');if(error){toastMsg(error.message||'Account could not be deleted.');return;}await auth.auth.signOut();currentUser=null;currentProfile=null;updateHeader();show('welcome');toastMsg('Your supporter account has been deleted.');return;}
+  });
+  overlay.addEventListener('change',e=>{if(e.target.name==='showPassword'){const p=$('#csfcAccountPassword',overlay);if(p)p.type=e.target.checked?'text':'password';}});
+  overlay.addEventListener('submit',async e=>{
+   if(e.target.id==='csfcAccountForm'){
+    e.preventDefault();const fd=new FormData(e.target),submit=$('button[type="submit"]',e.target);submit.disabled=true;
+    try{
+     if(accountMode==='recovery'){const email=String(fd.get('email')||'').trim();const {error}=await auth.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;toastMsg('Password reset instructions sent if the account exists.');show('login');return;}
+     const password=String(fd.get('password')||'');rememberSession=!!fd.get('remember');
+     if(accountMode==='register'){
+      const username=String(fd.get('username')||'').trim();const email=String(fd.get('identity')||'').trim().toLowerCase();if(!/^[a-zA-Z0-9_]{3,24}$/.test(username))throw new Error('Use 3–24 letters, numbers or underscores for your username.');
+      const {data,error}=await auth.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
+      if(data.session){await loadProfile(data.user);show('profile');toastMsg('Welcome to mySTARS.');}else{toastMsg('Check your email to confirm your account, then log in.');show('login');}return;
+     }
+     const identity=String(fd.get('identity')||'').trim();let user;
+     if(identity.includes('@')){const {data,error}=await auth.auth.signInWithPassword({email:identity.toLowerCase(),password});if(error)throw error;user=data.user;}
+     else{user=await edgeUsernameLogin(identity,password);}
+     await loadProfile(user);show('profile');toastMsg('Welcome back.');
+    }catch(err){toastMsg(err?.message||'Unable to complete that request.');}
+    finally{submit.disabled=false;}
+   }
+   if(e.target.id==='csfcJerseyForm'){
+    e.preventDefault();const fd=new FormData(e.target);const update={jersey_name:String(fd.get('jersey_name')||'').trim(),jersey_number:Number(fd.get('jersey_number')||10),updated_at:new Date().toISOString()};
+    const {data,error}=await auth.from('fan_profiles').upsert({id:currentUser.id,username:currentProfile?.username||currentUser.user_metadata?.username||currentUser.email?.split('@')[0],email:currentUser.email,...update}).select('*').maybeSingle();if(error){toastMsg(error.message);return;}currentProfile=data||{...currentProfile,...update};render();toastMsg('Your supporter profile has been updated.');
+   }
+  });
+  const more=$('#app-panel-more');if(more){const group=document.createElement('section');group.className='csfc-more-group';group.innerHTML='<h3 class="csfc-more-group-title">ACCOUNT</h3><button type="button" class="csfc-more-row" id="csfcMoreAccountRow"><span class="csfc-more-icon">'+accountIcon+'</span><span class="csfc-more-row-copy"><strong>mySTARS Account</strong><small>Optional supporter profile and member benefits</small></span><span class="csfc-more-value">›</span></button>';more.insertBefore(group,more.firstChild);$('#csfcMoreAccountRow').addEventListener('click',()=>show(currentUser?'profile':'welcome'));}
+  updateHeader();
+  auth.auth.getSession().then(async({data})=>{if(data?.session?.user){await loadProfile(data.session.user);}}).catch(()=>{});
+  auth.auth.onAuthStateChange((_event,session)=>{if(session?.user){setTimeout(()=>loadProfile(session.user),0);}else{currentUser=null;currentProfile=null;updateHeader();}});
+ });
+})();
+</script>
+
 </body>
 </html>
 
@@ -1914,7 +2189,7 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
    <section class="csfc-cal-view" data-view="calendar">
     <div class="csfc-month-rail" id="csfcMonthRail"></div>
     <div class="csfc-calendar-grid-wrap"><div class="csfc-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="csfc-calendar-grid" id="csfcCalendarGrid"></div></div>
-    <div class="csfc-cal-section-head"><div><small>THE FIXTURE LIST</small><h3>Matchday</h3></div><span id="csfcCalCount">0 MATCHES</span></div>
+    <div class="csfc-cal-section-head"><div><small>THE FIXTURE LIST</small><h3>Fixtures &amp; results</h3></div><span id="csfcCalCount">0 MATCHES</span></div>
     <div class="csfc-match-rail" id="csfcMatchRail"><div class="csfc-cal-skeleton"></div><div class="csfc-cal-skeleton"></div></div>
     <button class="csfc-view-all" type="button" id="csfcViewAll">VIEW ALL <span>→</span></button>
    </section>
@@ -1926,10 +2201,16 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
    <section class="csfc-cal-view" data-view="standings" hidden>
     <button class="csfc-cal-selector" type="button" id="csfcCompetitionSelect"><span class="csfc-selector-icon">${svg('trophy')}</span><span><small>COMPETITION</small><strong id="csfcSelectedCompetition">Select competition</strong></span>${svg('down')}</button>
     <div class="csfc-standings-title"><small>OFFICIAL TABLE</small><h3 id="csfcStandingsHeading">League standings</h3></div>
-    <div class="csfc-table-scroll"><table class="csfc-native-table"><thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PT</th></tr></thead><tbody id="csfcStandingsBody"><tr><td colspan="8"><div class="csfc-table-skeleton"></div></td></tr></tbody></table></div>
+    <div class="csfc-table-scroll"><table class="csfc-native-table"><thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead><tbody id="csfcStandingsBody"><tr><td colspan="8"><div class="csfc-table-skeleton"></div></td></tr></tbody></table></div>
    </section>
    <section class="csfc-cal-view" data-view="tournament" hidden>
     <button class="csfc-cal-selector" type="button" id="csfcTournamentSelect"><span class="csfc-selector-icon">${svg('trophy')}</span><span><small>TOURNAMENT</small><strong id="csfcSelectedTournament">Select tournament</strong></span>${svg('down')}</button>
+    <div class="csfc-tournament-modebar" id="csfcTournamentModebar" role="tablist" aria-label="Tournament stage">
+     <button type="button" class="active" data-tournament-mode="groups" aria-selected="true">Group Stage</button>
+     <button type="button" data-tournament-mode="knockouts" aria-selected="false">Knockouts</button>
+    </div>
+    <div id="csfcTournamentRoundFilters" class="csfc-tournament-round-filters" hidden></div>
+    <div id="csfcTournamentFinalSpotlight"></div>
     <div id="csfcTournamentGroups" class="csfc-tournament-groups"></div>
     <div id="csfcTournamentMatches"></div>
    </section>
@@ -1964,9 +2245,50 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   function syncCardDate(card){const key=card?.dataset?.matchDate;if(!key||key===selectedDate)return;const d=dateOf(key+'T12:00:00');if(!d)return;shownMonth=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=key;renderMonths();renderGrid();}
   function syncRailToCenteredCard(){const rail=document.getElementById('csfcMatchRail');if(!rail)return;const cards=[...rail.querySelectorAll('.csfc-match-card[data-match-date]')];if(!cards.length)return;const center=rail.getBoundingClientRect().left+rail.clientWidth/2;let best=null,dist=Infinity;for(const card of cards){const r=card.getBoundingClientRect(),d=Math.abs((r.left+r.right)/2-center);if(d<dist){dist=d;best=card;}}if(best)syncCardDate(best);} 
   function renderAllSeasonLabel(){const el=document.getElementById('csfcSelectedSeason');if(el)el.textContent=!activeSeason||activeSeason==='all'?'All seasons':activeSeason;}
-  function renderStandings(){const rows=standings.filter(r=>(!activeCompetition||(!r.competition_id||String(r.competition_id)===String(activeCompetition.id))&&norm(r.competition_name||r.competition||'')===norm(activeCompetition.name))&&(!activeSeason||activeSeason==='all'||String(r.season||'')===activeSeason)).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||b.gd||0)-Number(a.goal_difference||a.gd||0)||Number(b.goals_for||0)-Number(a.goals_for||0));document.getElementById('csfcSelectedCompetition').textContent=activeCompetition?((activeCompetition.team_type||"Men's First Team")+' • '+activeCompetition.name):'Select competition';document.getElementById('csfcStandingsHeading').textContent=activeCompetition?.name||'League standings';const body=document.getElementById('csfcStandingsBody');body.innerHTML=rows.length?rows.map((r,i)=>`<tr class="${isStars(r.team_name)?'csfc-stars-row':''}"><td>${esc(r.position||i+1)}</td><td><span class="csfc-table-team">${crest(r.team_logo,r.team_name,'csfc-table-crest')}<strong>${esc(r.team_name||'Club')}</strong></span></td><td>${esc(r.played??r.matches_played??0)}</td><td>${esc(r.won??0)}</td><td>${esc(r.drawn??0)}</td><td>${esc(r.lost??0)}</td><td>${esc(r.goal_difference??r.gd??0)}</td><td><b>${esc(r.points??0)}</b></td></tr>`).join(''):`<tr><td colspan="8"><div class="csfc-cal-empty">${svg('trophy')}<strong>Standings not published</strong><span>Choose another competition or check back later.</span></div></td></tr>`;}
-  function renderTournament(){const c=activeTournament;document.getElementById('csfcSelectedTournament').textContent=c?.name||'Select tournament';const groups=document.getElementById('csfcTournamentGroups'),matches=document.getElementById('csfcTournamentMatches');if(!c){groups.innerHTML='<div class="csfc-tournament-empty">Choose a tournament to view its groups and matches.</div>';matches.innerHTML='';return;}const rows=groupStandings.filter(r=>String(r.season||'')===String(c.season||activeSeason)&&norm(r.competition_name||'')===norm(c.name));const byGroup={};rows.forEach(r=>(byGroup[r.group_name||'Group']??=[]).push(r));groups.innerHTML=Object.keys(byGroup).sort().map(g=>{const rs=byGroup[g].sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||0)-Number(a.goal_difference||0));return `<section class="csfc-tournament-group"><h4>${esc(g)}</h4><div class="csfc-tournament-table-wrap"><table class="csfc-tournament-table"><thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PT</th></tr></thead><tbody>${rs.map((r,i)=>`<tr class="${isStars(r.team_name)?'csfc-stars-row':''}"><td>${esc(r.position||i+1)}</td><td>${esc(r.team_name||'Team')}</td><td>${esc(r.played||0)}</td><td>${esc(r.won||0)}</td><td>${esc(r.drawn||0)}</td><td>${esc(r.lost||0)}</td><td>${esc(r.goal_difference||0)}</td><td>${esc(r.points||0)}</td></tr>`).join('')}</tbody></table></div></section>`;}).join('')||'<div class="csfc-tournament-empty">Group standings have not been published yet.</div>';const fs=fixtures.filter(f=>(String(f.competition_id||'')===String(c.id)||norm(f.competition)===norm(c.name))&&(!c.season||String(seasonOf(f))===String(c.season))).sort((a,b)=>(matchDate(a)?.getTime()||0)-(matchDate(b)?.getTime()||0));const stages={};fs.forEach(f=>(stages[f.competition_stage||'Tournament matches']??=[]).push(f));matches.innerHTML=Object.keys(stages).length?Object.keys(stages).sort((a,b)=>{const order=['group stage','round of 16','quarter-final','quarter final','semi-final','semi final','third place','final'];const ia=order.indexOf(a.toLowerCase()),ib=order.indexOf(b.toLowerCase());return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);}).map(stage=>`<h4 class="csfc-tournament-stage">${esc(stage)}</h4><div class="csfc-tournament-matches">${stages[stage].map(f=>matchCard(f,true)).join('')}</div>`).join(''):'<div class="csfc-tournament-empty">No tournament matches have been published yet.</div>';}
-  function openSheet(title,items,selected,callback){const c=document.getElementById('csfcCalSheetContent');c.innerHTML=`<small class="csfc-sheet-kicker">COLLEGE STARS FC</small><h3>${esc(title)}</h3><div class="csfc-sheet-options">${items.map((x,i)=>`<button type="button" data-choice="${i}" class="${String(x.value)===String(selected)?'selected':''}"><span>${esc(x.label)}</span>${String(x.value)===String(selected)?'<b>✓</b>':''}</button>`).join('')}</div>`;sheet.classList.add('open');c.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{callback(items[Number(b.dataset.choice)]);sheet.classList.remove('open');}));}
+  function renderStandings(){
+ const rows=standings.filter(r=>(!activeCompetition||(!r.competition_id||String(r.competition_id)===String(activeCompetition.id))&&norm(r.competition_name||r.competition||'')===norm(activeCompetition.name))&&(!activeSeason||activeSeason==='all'||String(r.season||'')===activeSeason)).sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||b.gd||0)-Number(a.goal_difference||a.gd||0)||Number(b.goals_for||0)-Number(a.goals_for||0));
+ document.getElementById('csfcSelectedCompetition').textContent=activeCompetition?((activeCompetition.team_type||"Men's First Team")+' • '+activeCompetition.name):'Select competition';
+ document.getElementById('csfcStandingsHeading').textContent=activeCompetition?.name||'League standings';
+ const body=document.getElementById('csfcStandingsBody');
+ body.innerHTML=rows.length?rows.map((r,i)=>`<tr class="${isStars(r.team_name)?'csfc-stars-row':''}"><td>${esc(r.position||i+1)}</td><td><span class="csfc-table-team">${crest(r.team_logo,r.team_name,'csfc-table-crest')}<strong>${esc(r.team_name||'Club')}</strong></span></td><td>${esc(r.played??r.matches_played??0)}</td><td>${esc(r.won??0)}</td><td>${esc(r.drawn??0)}</td><td>${esc(r.lost??0)}</td><td>${esc(r.goals_for??r.gf??0)}</td><td>${esc(r.goals_against??r.goals_conceded??r.ga??0)}</td><td>${esc(r.goal_difference??r.gd??0)}</td><td><b>${esc(r.points??0)}</b></td></tr>`).join(''):`<tr><td colspan="10"><div class="csfc-cal-empty">${svg('trophy')}<strong>Standings not published</strong><span>Choose another competition or check back later.</span></div></td></tr>`;
+}
+function renderTournament(){
+ const c=activeTournament,groupsHost=document.getElementById('csfcTournamentGroups'),matchesHost=document.getElementById('csfcTournamentMatches');
+ const roundFilter=window.csfcTournamentRound||'all';
+ document.getElementById('csfcSelectedTournament').textContent=c?.name||'Select tournament';
+ const modebar=document.getElementById('csfcTournamentModebar'),roundHost=document.getElementById('csfcTournamentRoundFilters'),spotlight=document.getElementById('csfcTournamentFinalSpotlight');
+ if(modebar)modebar.querySelectorAll('[data-tournament-mode]').forEach(b=>{const on=b.dataset.tournamentMode===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});
+ if(!c){groupsHost.innerHTML='<div class="csfc-tournament-empty">Choose a tournament to view its groups and matches.</div>';matchesHost.innerHTML='';if(roundHost)roundHost.hidden=true;if(spotlight)spotlight.innerHTML='';return;}
+ const rows=groupStandings.filter(r=>(r.competition_id?String(r.competition_id)===String(c.id):norm(r.competition_name||'')===norm(c.name))&&(!c.season||String(r.season||'')===String(c.season)));
+ if(!window.csfcTournamentMode)window.csfcTournamentMode=rows.length?'groups':'knockouts';
+ const mode=window.csfcTournamentMode;
+ const byGroup={};rows.forEach(r=>(byGroup[r.group_name||'Group']??=[]).push(r));
+ const groupHtml=Object.keys(byGroup).sort().map(g=>{const rs=byGroup[g].sort((a,b)=>Number(b.points||0)-Number(a.points||0)||Number(b.goal_difference||0)-Number(a.goal_difference||0));return `<section class="csfc-tournament-group"><h4>${esc(g)}</h4><div class="csfc-tournament-table-wrap"><table class="csfc-tournament-table"><thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead><tbody>${rs.map((r,i)=>`<tr class="${isStars(r.team_name)?'csfc-stars-row':''} ${i<2?'csfc-qualified':''}"><td>${esc(r.position||i+1)}</td><td><span class="csfc-table-team">${crest(r.team_logo,r.team_name,'csfc-table-crest')}<strong>${esc(r.team_name||'Team')}</strong></span></td><td>${esc(r.played??r.matches_played??0)}</td><td>${esc(r.won??0)}</td><td>${esc(r.drawn??0)}</td><td>${esc(r.lost??0)}</td><td>${esc(r.goals_for??r.gf??0)}</td><td>${esc(r.goals_against??r.goals_conceded??r.ga??0)}</td><td>${esc(r.goal_difference??r.gd??0)}</td><td><b>${esc(r.points??0)}</b></td></tr>`).join('')}</tbody></table></div></section>`;}).join('');
+ const fs=fixtures.filter(f=>(String(f.competition_id||'')===String(c.id)||norm(f.competition)===norm(c.name))&&(!c.season||String(seasonOf(f))===String(c.season))).sort((a,b)=>(matchDate(a)?.getTime()||0)-(matchDate(b)?.getTime()||0));
+ const stageName=f=>String(f.competition_stage||'Tournament matches').trim();
+ const isGroup=f=>/group/i.test(stageName(f));
+ const knockout=fs.filter(f=>!isGroup(f));
+ const stageOrder=['round of 16','quarter-final','quarter finals','quarter-finals','quarter final','semi-final','semi finals','semi-finals','third place play-off','third place','final'];
+ const stageSort=(a,b)=>{const ia=stageOrder.findIndex(x=>a.toLowerCase().includes(x)),ib=stageOrder.findIndex(x=>b.toLowerCase().includes(x));return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);};
+ if(mode==='groups'){
+  if(roundHost)roundHost.hidden=true;if(spotlight)spotlight.innerHTML='';
+  groupsHost.innerHTML=groupHtml||'<div class="csfc-tournament-empty">Group standings have not been published yet.</div>';
+  const groupMatches=fs.filter(isGroup);
+  matchesHost.innerHTML=groupMatches.length?'<h3 class="csfc-tournament-subheading">GROUP MATCHES</h3><div class="csfc-tournament-matches">'+groupMatches.map(f=>matchCard(f,true)).join('')+'</div>':'';
+ }else{
+  groupsHost.innerHTML='';
+  const stages=[...new Set(knockout.map(stageName))].sort(stageSort);
+  const filters=['all',...stages];
+  if(roundHost){roundHost.hidden=false;roundHost.innerHTML=filters.map(x=>`<button type="button" data-knockout-round="${esc(x)}" class="${String(x).toLowerCase()===String(roundFilter).toLowerCase()?'active':''}">${esc(x==='all'?'All Rounds':x)}</button>`).join('');}
+  const finalMatch=knockout.find(f=>/final/i.test(stageName(f))&&!/semi|quarter|third/i.test(stageName(f)));
+  if(spotlight){spotlight.innerHTML=finalMatch?`<article class="csfc-final-spotlight" data-match-id="${esc(finalMatch.id)}"><small>TOURNAMENT FINAL</small><div class="csfc-final-teams"><div>${crest(finalMatch.home_team_logo,finalMatch.home_team,'csfc-detail-crest')}<b>${esc(finalMatch.home_team||'Home')}</b></div><strong>${score(finalMatch)?esc(finalMatch.home_score)+' – '+esc(finalMatch.away_score):'VS'}</strong><div>${crest(finalMatch.away_team_logo,finalMatch.away_team,'csfc-detail-crest')}<b>${esc(finalMatch.away_team||'Away')}</b></div></div><p>${esc(fmtDate(matchDate(finalMatch)))} · ${esc(finalMatch.kickoff_time||finalMatch.match_time||'')} · ${esc(finalMatch.venue||finalMatch.stadium||'Venue TBC')}</p></article>`:'';}
+  const filtered=roundFilter==='all'?knockout:knockout.filter(f=>stageName(f)===roundFilter);
+  const grouped={};filtered.forEach(f=>(grouped[stageName(f)]??=[]).push(f));
+  matchesHost.innerHTML=Object.keys(grouped).sort(stageSort).map(stage=>`<section class="csfc-knockout-round"><h3>${esc(stage)}</h3><div class="csfc-tournament-matches">${grouped[stage].map(f=>{const penalty=f.penalty_notes?`<small class="csfc-penalty-notes">${esc(f.penalty_notes)}</small>`:'';return matchCard(f,true).replace('</article>',penalty+'</article>');}).join('')}</div></section>`).join('')||'<div class="csfc-tournament-empty">No knockout matches have been published for this round.</div>';
+ }
+}
+window.csfcRenderTournament=renderTournament;
+function openSheet(title,items,selected,callback){const c=document.getElementById('csfcCalSheetContent');c.innerHTML=`<small class="csfc-sheet-kicker">COLLEGE STARS FC</small><h3>${esc(title)}</h3><div class="csfc-sheet-options">${items.map((x,i)=>`<button type="button" data-choice="${i}" class="${String(x.value)===String(selected)?'selected':''}"><span>${esc(x.label)}</span>${String(x.value)===String(selected)?'<b>✓</b>':''}</button>`).join('')}</div>`;sheet.classList.add('open');c.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{callback(items[Number(b.dataset.choice)]);sheet.classList.remove('open');}));}
   function openDetails(f){if(!f)return;const home=isStars(f.home_team),d=matchDate(f),events=String(f.match_events||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);const line=v=>String(v||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);const eventHtml=events.length?events.map(e=>`<li>${esc(e)}</li>`).join(''):'<li class="muted">Match events have not been published.</li>';const stats=[['Possession',f.home_possession||f.possession_home,f.away_possession||f.possession_away],['Shots',f.home_shots,f.away_shots],['Fouls',f.home_fouls,f.away_fouls]];document.getElementById('csfcCalendarDetailContent').innerHTML=`<small class="csfc-sheet-kicker">MATCH CENTRE</small><div class="csfc-detail-competition">${esc(f.competition||'College Stars FC')}</div><div class="csfc-detail-scoreline"><div>${crest(f.home_team_logo, f.home_team,'csfc-detail-crest')}<b>${esc(f.home_team||'Home')}</b></div><strong>${score(f)?esc(f.home_score)+' – '+esc(f.away_score):'VS'}</strong><div>${crest(f.away_team_logo,f.away_team,'csfc-detail-crest')}<b>${esc(f.away_team||'Away')}</b></div></div><p class="csfc-detail-meta">${esc(f.competition_stage||f.matchday||'Matchday')} · ${esc(fmtDate(d))} · ${esc(f.venue||f.stadium||'Venue TBC')}</p><section class="csfc-detail-section"><h3>MATCH EVENTS</h3><ul class="csfc-detail-events">${eventHtml}</ul></section><div class="csfc-detail-lineups"><section class="csfc-detail-section"><h3>STARTING XI · ${esc(f.home_team||'HOME')}</h3><ul>${line(f.home_lineup).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li class="muted">Not published</li>'}</ul><small>Substitutes</small><p>${esc(f.home_substitutes||'Not published')}</p></section><section class="csfc-detail-section"><h3>STARTING XI · ${esc(f.away_team||'AWAY')}</h3><ul>${line(f.away_lineup).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li class="muted">Not published</li>'}</ul><small>Substitutes</small><p>${esc(f.away_substitutes||'Not published')}</p></section></div><section class="csfc-detail-section"><h3>MATCH STATS</h3>${stats.map(s=>`<div class="csfc-stat-row"><span>${esc(s[0])}</span><b>${esc(s[1]??'—')}</b><i>—</i><b>${esc(s[2]??'—')}</b></div>`).join('')}</section>`;detail.classList.add('open');}
   root.addEventListener('click',e=>{if(e.target.closest('#csfcViewAll')){root.querySelectorAll('.csfc-cal-view').forEach(v=>v.hidden=v.dataset.view!=='all');return;}if(e.target.closest('#csfcAllBack')){root.querySelectorAll('.csfc-cal-view').forEach(v=>v.hidden=v.dataset.view!=='calendar');return;}const listButton=e.target.closest('[data-list-type]');if(listButton){listType=listButton.dataset.listType;root.querySelectorAll('[data-list-type]').forEach(b=>b.classList.toggle('active',b===listButton));renderAll();return;}if(e.target.closest('#csfcSeasonSelect')){const opts=[{label:'All seasons',value:'all'},...seasons.map(x=>({label:x.name||x.season,value:x.name||x.season})).filter(x=>x.value)];openSheet('Choose season',opts,activeSeason,x=>{activeSeason=x.value;renderAllSeasonLabel();renderAll();renderGrid();renderCarousel();});return;}const tab=e.target.closest('[data-main-view]');if(tab){mainView=tab.dataset.mainView;if(mainView==='tournament'&&activeTournament)activeCompetition=activeTournament;else if(mainView==='standings'&&activeCompetition&&isTournament(activeCompetition)){const homeId=localStorage.getItem('csfc_home_competition_id');activeCompetition=competitions.find(c=>String(c.id)===String(homeId)&&!isTournament(c))||competitions.find(c=>!isTournament(c))||activeCompetition;}root.querySelectorAll('[data-main-view]').forEach(b=>{const on=b===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});root.querySelectorAll('.csfc-cal-view').forEach(v=>{v.hidden=v.dataset.view!==mainView;});if(mainView==='tournament')renderTournament();if(mainView==='standings')renderStandings();return;}const month=e.target.closest('[data-month]');if(month){shownMonth=dateOf(month.dataset.month+'-01T12:00:00');renderMonths();renderGrid();renderCarousel();return;}const day=e.target.closest('[data-date]');if(day){const key=day.dataset.date,matchId=day.dataset.matchId||'';setMonthForDate(key,matchId);return;}if(e.target.closest('#csfcCompetitionSelect')){const opts=competitions.filter(c=>!isTournament(c)&&competitionSeason(c)).map(c=>({label:(c.team_type||"Men's First Team")+' • '+c.name,value:c.id,raw:c}));openSheet('Choose league',opts,activeCompetition?.id,x=>{activeCompetition=x.raw;setHomeCompetition(activeCompetition);renderStandings();});return;}if(e.target.closest('#csfcTournamentSelect')){const opts=competitions.filter(c=>isTournament(c)&&competitionSeason(c)).map(c=>({label:c.name,value:c.id,raw:c}));openSheet('Choose tournament',opts,activeTournament?.id,x=>{activeTournament=x.raw;activeCompetition=x.raw;setHomeCompetition(activeTournament);renderTournament();});return;}if(e.target.closest('#csfcSeasonSelect')){const opts=[{label:'All seasons',value:'all'},...seasons.map(s=>({label:s.name||s.season,value:s.name||s.season}))];openSheet('Choose season',opts,activeSeason,x=>{activeSeason=x.value;document.getElementById('csfcSelectedSeason').textContent=x.label;renderAll();renderStandings();renderGrid();renderCarousel();});return;}const card=e.target.closest('[data-match-id]');if(card){const f=fixtures.find(x=>String(x.id)===String(card.dataset.matchId));openDetails(f);}});
   const matchRail=document.getElementById('csfcMatchRail');const hoverSync=e=>{const card=e.target.closest?.('.csfc-match-card[data-match-date]');if(card)syncCardDate(card);};matchRail.addEventListener('focusin',hoverSync);matchRail.addEventListener('pointerover',hoverSync);let railScrollTick=false;matchRail.addEventListener('scroll',()=>{if(railScrollTick)return;railScrollTick=true;requestAnimationFrame(()=>{railScrollTick=false;syncRailToCenteredCard();});},{passive:true});if('IntersectionObserver' in window){const railObserver=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(visible[0])syncCardDate(visible[0].target);},{root:matchRail,threshold:[.35,.6,.8]});const observeRailCards=()=>matchRail.querySelectorAll('.csfc-match-card[data-match-date]').forEach(c=>railObserver.observe(c));new MutationObserver(observeRailCards).observe(matchRail,{childList:true});observeRailCards();}
