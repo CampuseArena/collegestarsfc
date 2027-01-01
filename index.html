@@ -2016,18 +2016,18 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   if(matchCard)matchCard.id='homeMatchCentreCard';
   if(selector){const strip=selector.closest('.home-competition-strip');if(strip&&dashboard)dashboard.insertBefore(strip,dashboard.firstChild);}
   const decorateHome=()=>{
-   const trigger=$('#csfcCompetitionTrigger',homePanel);if(trigger){const title=$('strong',trigger),season=window.csfcHomeSelectedCompetition?.season||window.csfcHomeSelectedSeason||'2027A';if(title){const base=window.csfcHomeSelectedCompetition?.name||title.textContent||'Select competition';title.textContent=base+' • SEASON '+season;}}
+   const trigger=$('#csfcCompetitionTrigger',homePanel);if(trigger){const title=$('strong',trigger),season=window.csfcHomeSelectedCompetition?.season||window.csfcHomeSelectedSeason||'2027A';if(title){const base=window.csfcHomeSelectedCompetition?.name||title.textContent||'Select competition';const label=base+' • SEASON '+season;if(title.textContent!==label)title.textContent=label;}}
    const next=$('#homeNextMatch',homePanel),card=$('.home-match-card',next);if(!card)return;
    let top=$('.csfc-home-match-topline',card);if(!top){top=document.createElement('div');top.className='csfc-home-match-topline';card.prepend(top);}
    const f=window.csfcSelectedFixture||{};const st=String(f.status||'Upcoming').toLowerCase(),live=st.includes('live')||st.includes('half')||st.includes('progress'),ft=['completed','full time','ft'].includes(st);
    const state=live?'● LIVE NOW':ft?'FULL TIME':'UPCOMING';
    const compText=$('.home-match-competition strong',next)?.textContent||f.competition||'COLLEGE STARS FC';
    const compImg=$('.home-match-competition img',next)?.src||'';
-   top.innerHTML='<span class="csfc-home-live-pill '+(live?'live':'')+'">'+esc(state)+'</span><span class="csfc-home-competition-pill">'+(compImg?'<img src="'+esc(compImg)+'" alt="">':'')+'<span>GSQ • '+esc(compText)+'</span></span>';
+   const topHtml='<span class="csfc-home-live-pill '+(live?'live':'')+'">'+esc(state)+'</span><span class="csfc-home-competition-pill">'+(compImg?'<img src="'+esc(compImg)+'" alt="">':'')+'<span>GSQ • '+esc(compText)+'</span></span>';if(top.innerHTML!==topHtml)top.innerHTML=topHtml;
    $$('.csfc-team-goal',card).forEach(el=>el.style.display=(live||ft)?'flex':'none');
-   const status=$('.home-match-state',card);if(status){status.textContent=live?(String(f.match_timer_period||'LIVE').toUpperCase()):ft?'FULL TIME':'UPCOMING';}
+   const status=$('.home-match-state',card);if(status){const statusText=live?(String(f.match_timer_period||'LIVE').toUpperCase()):ft?'FULL TIME':'UPCOMING';if(status.textContent!==statusText)status.textContent=statusText;}
    const link=$('#homeMatchCentre',matchCard);if(link){link.textContent='OPEN MATCH CENTRE →';link.href='#match-details';}
-   const ov=$('#homeCompetitionOverview',homePanel);if(ov){const head=$('.csfc-home-preview-title',ov)||document.createElement('h3');head.className='csfc-home-preview-title';const type=String($('.campaign-format',ov)?.textContent||'').toLowerCase();head.textContent=(type.includes('tournament')||type.includes('cup')?'Tournament':'Standings');if(!head.parentNode)ov.prepend(head);}
+   const ov=$('#homeCompetitionOverview',homePanel);if(ov){const head=$('.csfc-home-preview-title',ov)||document.createElement('h3');head.className='csfc-home-preview-title';const type=String($('.campaign-format',ov)?.textContent||'').toLowerCase();const headText=(type.includes('tournament')||type.includes('cup')?'Tournament':'Standings');if(head.textContent!==headText)head.textContent=headText;if(!head.parentNode)ov.prepend(head);}
   };
   if(selector){new MutationObserver(decorateHome).observe(selector,{childList:true,subtree:true,characterData:true});}
   const next=$('#homeNextMatch');if(next)new MutationObserver(decorateHome).observe(next,{childList:true,subtree:true});
@@ -2111,6 +2111,14 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 })();
 </script>
 
+<script id="csfc-splash-failsafe">
+document.addEventListener('DOMContentLoaded',function(){
+  window.setTimeout(function(){
+    var splash=document.getElementById('introSplash');
+    if(splash)splash.remove();
+  },4500);
+},{once:true});
+</script>
 </body>
 </html>
 
