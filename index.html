@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="en">
 <head>
@@ -1736,8 +1736,9 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
 (function(){
  const SUPABASE_URL='https://pkvtsvxpqwyhjpbdixra.supabase.co';
  const SUPABASE_KEY='sb_publishable_NsXOvizI1Lzm_xceFpQMEA_Fki3hm0b';
- const INSTALLED_VERSION='1.0.0';
- const INSTALLED_VERSION_CODE=1;
+ const FALLBACK_VERSION='1.1.0';
+ const FALLBACK_VERSION_CODE=2;
+ const NativeUpdater=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativeUpdater)||null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function installPanel(){
   const host=document.querySelector('#app-panel-more #csfcMoreInfo')||document.querySelector('#app-panel-more');
@@ -1746,25 +1747,89 @@ document.querySelectorAll('.gallery-download').forEach(link=>{
   row.innerHTML='<span class="csfc-more-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></span><span class="csfc-more-row-copy"><strong>App Updates</strong><small>Check for the latest College Stars FC version</small></span><span class="csfc-more-chevron">›</span>';
   host.appendChild(row);
   const panel=document.createElement('section');panel.id='csfcUpdatePanel';panel.hidden=true;
-  panel.innerHTML='<div class="csfc-update-kicker">COLLEGE STARS FC · SOFTWARE</div><h3>App Updates</h3><p>Keep your College Stars FC app up to date with the latest improvements.</p><div class="csfc-update-version">Installed version: <strong>'+INSTALLED_VERSION+'</strong></div><button type="button" class="csfc-update-action csfc-update-secondary" id="csfcCheckUpdate">Check for updates</button><div class="csfc-update-state" id="csfcUpdateState">Ready to check for a published release.</div><div id="csfcUpdateResult"></div>';
+  panel.innerHTML='<div class="csfc-update-kicker">COLLEGE STARS FC · SOFTWARE</div><h3>App Updates</h3><p>Keep your College Stars FC app up to date with the latest improvements.</p><div class="csfc-update-version">Installed version: <strong id="csfcInstalledVersion">Checking…</strong></div><button type="button" class="csfc-update-action csfc-update-secondary" id="csfcCheckUpdate">Check for updates</button><div class="csfc-update-state" id="csfcUpdateState">Ready to check for a published release.</div><div id="csfcUpdateResult"></div>';
   host.appendChild(panel);
   row.addEventListener('click',()=>{panel.hidden=!panel.hidden;if(!panel.hidden)check();});
   document.getElementById('csfcCheckUpdate').addEventListener('click',check);
+  const installedLabel=document.getElementById('csfcInstalledVersion');
+  async function getInstalled(){
+   if(NativeUpdater&&typeof NativeUpdater.getInstalledVersion==='function'){
+    try{return await NativeUpdater.getInstalledVersion();}catch(e){console.warn('Native version lookup failed',e);}
+   }
+   return {version:FALLBACK_VERSION,versionCode:FALLBACK_VERSION_CODE};
+  }
   async function check(){
    const state=document.getElementById('csfcUpdateState'),result=document.getElementById('csfcUpdateResult');
    state.textContent='Checking for published updates…';result.innerHTML='';
    try{
+    const installed=await getInstalled();
+    installedLabel.textContent=(installed.version||FALLBACK_VERSION)+' (build '+(installed.versionCode||FALLBACK_VERSION_CODE)+')';
     const url=SUPABASE_URL+'/rest/v1/app_releases?select=version,version_code,release_notes,apk_path,apk_size,published_at&is_published=eq.true&order=version_code.desc&limit=1';
     const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
     if(!response.ok)throw new Error('Update service returned '+response.status);
     const rows=await response.json(),release=rows&&rows[0];
-    if(!release||Number(release.version_code)<=INSTALLED_VERSION_CODE){state.textContent='You’re up to date. No newer published release is available.';return;}
+    if(!release||Number(release.version_code)<=Number(installed.versionCode||FALLBACK_VERSION_CODE)){
+     state.textContent='You’re up to date. No newer published release is available.';return;
+    }
     const publicUrl=SUPABASE_URL+'/storage/v1/object/public/app-releases/'+String(release.apk_path||'').split('/').map(encodeURIComponent).join('/');
     const notes=Array.isArray(release.release_notes)?release.release_notes:(typeof release.release_notes==='string'?[release.release_notes]:[]);
-    result.innerHTML='<div class="csfc-update-version">New version available: <strong>'+esc(release.version)+'</strong></div>'+(notes.length?'<ul class="csfc-update-notes">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p>Release notes have not been provided.</p>')+'<a class="csfc-update-action" href="'+esc(publicUrl)+'" target="_blank" rel="noopener">Download update</a><p>After downloading, open the APK and follow Android’s installation instructions. Android may ask you to allow installation from this source.</p>';
+    let nativeButton='';
+    if(NativeUpdater&&typeof NativeUpdater.downloadAndInstall==='function'){
+     nativeButton='<button type="button" class="csfc-update-action" id="csfcNativeDownload">Download &amp; install in app</button><div id="csfcNativeProgress" class="csfc-update-state" aria-live="polite"></div><div style="height:7px;background:#292929;border-radius:8px;overflow:hidden;margin:8px 0 12px"><div id="csfcNativeProgressBar" style="height:100%;width:0%;background:#f5c518;transition:width .15s"></div></div><button type="button" class="csfc-update-action csfc-update-secondary" id="csfcNativeContinue" hidden>Continue to installation</button>';
+    }
+    result.innerHTML='<div class="csfc-update-version">New version available: <strong>'+esc(release.version)+'</strong></div>'+(notes.length?'<ul class="csfc-update-notes">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p>Release notes have not been provided.</p>')+nativeButton+'<a class="csfc-update-action csfc-update-secondary" href="'+esc(publicUrl)+'" target="_blank" rel="noopener">Use manual APK download instead</a><p>Android will show its normal installation screen and ask for your approval.</p>';
     state.textContent='A newer release is available.';
+    if(NativeUpdater&&typeof NativeUpdater.downloadAndInstall==='function'){
+     const downloadButton=document.getElementById('csfcNativeDownload');
+     const continueButton=document.getElementById('csfcNativeContinue');
+     const progress=document.getElementById('csfcNativeProgress');
+     const bar=document.getElementById('csfcNativeProgressBar');
+     downloadButton.addEventListener('click',async()=>{
+      downloadButton.disabled=true;downloadButton.textContent='Downloading…';progress.textContent='Preparing secure download…';bar.style.width='0%';continueButton.hidden=true;
+      let listener=null;
+      try{
+       if(typeof NativeUpdater.addListener==='function'){
+        listener=await NativeUpdater.addListener('downloadProgress',event=>{
+         if(event.percent>=0){bar.style.width=event.percent+'%';progress.textContent='Downloaded '+event.percent+'%';}
+         else progress.textContent='Downloaded '+Math.round((event.downloaded||0)/1048576)+' MB…';
+        });
+       }
+       const outcome=await NativeUpdater.downloadAndInstall({url:publicUrl,versionCode:Number(release.version_code)});
+       if(outcome&&outcome.status==='permission_required'){
+        progress.textContent='APK downloaded and verified. Allow installation from College Stars FC in Android settings, then tap Continue.';
+        continueButton.hidden=false;downloadButton.textContent='Download complete';downloadButton.disabled=true;
+       }else{
+        progress.textContent='APK verified. Android’s installation screen should now be open.';
+        bar.style.width='100%';downloadButton.textContent='Installer opened';
+       }
+      }catch(error){
+       console.error('Native update failed:',error);
+       progress.textContent=(error&&error.message)||'Download failed. You can use the manual APK download instead.';
+       downloadButton.disabled=false;downloadButton.textContent='Try download again';
+      }finally{
+       if(listener&&typeof listener.remove==='function')listener.remove();
+      }
+     });
+     continueButton.addEventListener('click',async()=>{
+      continueButton.disabled=true;progress.textContent='Opening Android installer…';
+      try{
+       const outcome=await NativeUpdater.installDownloaded();
+       if(outcome&&outcome.status==='permission_required'){
+        progress.textContent='Please enable installation permission for College Stars FC, then return and tap Continue.';
+        continueButton.disabled=false;
+       }else{
+        progress.textContent='Android’s installation screen should now be open.';
+        continueButton.hidden=true;bar.style.width='100%';
+       }
+      }catch(error){
+       progress.textContent=(error&&error.message)||'Could not open the installer.';
+       continueButton.disabled=false;
+      }
+     });
+    }
    }catch(error){console.error('College Stars FC update check failed:',error);state.textContent='Could not check for updates. Check your internet connection and try again.';}
   }
+  getInstalled().then(info=>{installedLabel.textContent=(info.version||FALLBACK_VERSION)+' (build '+(info.versionCode||FALLBACK_VERSION_CODE)+')';});
   return true;
  }
  function start(){if(installPanel())return;const observer=new MutationObserver(()=>{if(installPanel())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),15000);}
